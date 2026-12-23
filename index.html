@@ -664,6 +664,75 @@
         .print-advice-body p:last-child { margin-bottom: 0; }
         .print-advice-body strong { color: #0d1b33; }
 
+
+        /* 個人記録：チームポータル風カテゴリカード */
+        .trend-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+        .trend-tab-btn {
+            appearance:none; cursor:pointer; font:inherit; font-weight:800; font-size:.92rem;
+            padding:9px 16px; border-radius:999px; border:1px solid var(--line);
+            background:#0d1b33; color:var(--text-sub); transition:all .15s;
+        }
+        .trend-tab-btn.on { background:var(--accent); color:var(--accent-dark); border-color:var(--accent); }
+        .category-cards { display:flex; flex-direction:column; gap:14px; margin-bottom:16px; }
+        .category-card, .best-card {
+            background:linear-gradient(160deg, var(--panel-2), var(--panel));
+            border:1px solid var(--line); border-radius:16px; padding:18px 20px;
+        }
+        .best-card { margin-bottom:16px; }
+        .category-card-head {
+            display:flex; justify-content:space-between; align-items:center; gap:12px;
+            border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:6px;
+        }
+        .category-card-head h3, .best-card h3 { margin:0; font-size:1.08rem; font-weight:900; letter-spacing:.04em; }
+        .avg-pill {
+            flex-shrink:0; background:rgba(200,243,29,.14); color:var(--accent);
+            border:1px solid rgba(200,243,29,.45); border-radius:999px;
+            padding:4px 12px; font-size:.85rem; font-weight:800; white-space:nowrap;
+        }
+        .record-row {
+            display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) 64px;
+            gap:10px; align-items:center; padding:9px 2px; border-bottom:1px solid rgba(30,58,99,.55);
+        }
+        .record-row:last-child { border-bottom:none; }
+        .record-row.head { color:var(--text-sub); font-size:.78rem; font-weight:800; padding:6px 2px; }
+        .record-row.head .record-prev { white-space:normal; line-height:1.3; }
+        .record-event { font-weight:700; min-width:0; }
+        .record-value, .record-prev, .record-score { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+        .record-value { font-weight:900; font-size:1.05rem; }
+        .record-prev { color:var(--text-sub); }
+        .record-score { font-weight:900; color:var(--accent); }
+        .best-group-title { margin:14px 0 2px; color:var(--accent); font-size:.88rem; font-weight:900; letter-spacing:.06em; }
+        .best-row {
+            display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 92px;
+            gap:10px; align-items:center; padding:8px 2px; border-bottom:1px solid rgba(30,58,99,.55);
+        }
+        .best-row:last-child { border-bottom:none; }
+        .best-month { text-align:right; color:var(--text-sub); font-size:.85rem; white-space:nowrap; }
+
+        /* 個票ヘッダー（チームポータル風） */
+        .print-header { border-bottom:none; padding-bottom:0; margin-bottom:10px; display:block; }
+        .print-header-top {
+            display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+            align-items:center; gap:12px;
+        }
+        .print-logo { justify-self:start; color:#0d1b33; line-height:1.25; }
+        .print-logo .logo-en { display:block; font-size:.62rem; font-weight:900; letter-spacing:.3em; color:#7a8aa5; }
+        .print-logo .logo-ja { display:block; font-size:.95rem; font-weight:900; letter-spacing:.06em; }
+        .print-title { justify-self:center; text-align:center; }
+        .print-title h2 { font-size:1.7rem; }
+        .print-title span { display:block; font-size:.68rem; letter-spacing:.34em; color:#7a8aa5; font-weight:800; margin-top:2px; }
+        .print-meta { justify-self:end; flex-direction:column; align-items:flex-end; gap:2px; text-align:right; }
+        .print-header-rule { border-top:3px solid #0d1b33; margin-top:10px; }
+        .print-overall-title { margin:0 0 10px; color:#0d1b33; font-size:1.05rem; font-weight:900; letter-spacing:.08em; }
+        .print-records-table td.num, .print-records-table th.num { text-align:right; }
+        .print-records-table tr.print-category-row td {
+            background:#eef3fa; color:#0d1b33; font-weight:900; text-align:left; letter-spacing:.04em;
+        }
+        .print-avg-pill {
+            float:right; background:#dce8f7; color:#0d1b33; border-radius:999px;
+            padding:1px 8px; font-size:.92em; font-weight:900;
+        }
+
         /* 個票コントロール：氏名・測定月が切れない幅配分 */
         .print-controls-row {
             display: grid;
@@ -741,6 +810,16 @@
             .line-toggle-btn { font-size: 0.82rem; padding: 6px 10px; }
             .period-row { gap: 8px; }
             .period-item input[type="month"] { padding: 11px 6px; font-size: 0.95rem; }
+            .category-card, .best-card { padding:16px 14px; }
+            .record-row { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.9fr) 52px; gap:7px; }
+            .record-value { font-size:.98rem; }
+            .best-row { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) 78px; gap:7px; }
+            .print-header-top { gap:7px; }
+            .print-logo .logo-ja { font-size:.72rem; }
+            .print-logo .logo-en { font-size:.5rem; letter-spacing:.18em; }
+            .print-title h2 { font-size:1.08rem; }
+            .print-title span { font-size:.52rem; letter-spacing:.2em; }
+            .print-meta { font-size:.82rem; }
         }
 
         @media (max-width: 400px) {
@@ -785,22 +864,22 @@
                 page-break-inside: avoid;
             }
             /* A4縦1枚に収めるための寸法指定 */
-            .print-header { padding-bottom: 3mm; margin-bottom: 4mm; }
-            .print-header h2 { font-size: 17pt; }
+            .print-header { padding-bottom: 0; margin-bottom: 3mm; }
+            .print-title h2 { font-size: 16pt; } .print-header-rule { margin-top: 2.5mm; } .print-overall-title { font-size: 11pt; margin-bottom: 2.5mm; }
             .print-meta { font-size: 11pt; }
             .print-charts { grid-template-columns: 1fr 1fr !important; gap: 4mm; margin-bottom: 4mm; }
             .print-chart-box { padding: 3mm; }
             .print-chart-box h4 { font-size: 10pt; margin-bottom: 2mm; padding-bottom: 1.5mm; }
-            .canvas-holder { height: 68mm; }
+            .canvas-holder { height: 62mm; }
             .print-table-section { margin-bottom: 4mm; }
             .print-table-section h4 { font-size: 10.5pt; margin-bottom: 2mm; padding-bottom: 1.5mm; }
             .print-tables-grid { grid-template-columns: 1fr 1fr !important; gap: 4mm; }
-            .print-records-table { font-size: 8.5pt; line-height: 1.25; table-layout: fixed; }
+            .print-records-table { font-size: 8pt; line-height: 1.2; table-layout: fixed; }
             .print-records-table th, .print-records-table td { white-space: nowrap; overflow-wrap: normal; }
-            .print-records-table th, .print-records-table td { padding: 1.1mm 0.7mm; overflow-wrap: anywhere; }
+            .print-records-table th, .print-records-table td { padding: .85mm .7mm; overflow-wrap: anywhere; }
             .print-advice-section { padding: 3.5mm 4mm; }
             .print-advice-section h4 { font-size: 10.5pt; margin-bottom: 1.5mm; }
-            .print-advice-body { font-size: 10pt; line-height: 1.6; }
+            .print-advice-body { font-size: 9.5pt; line-height: 1.55; }
             .print-advice-body p { margin-bottom: 1mm; }
             * {
                 -webkit-print-color-adjust: exact !important;
@@ -843,7 +922,7 @@
                     <div class="card-num">01</div>
                     <div class="card-en">PERSONAL DATA</div>
                     <h2>個人記録の確認</h2>
-                    <p>分野別バランスと種目ごとの推移から、弱点と成長を分析します。</p>
+                    <p>カテゴリ別バランスと種目ごとの推移から、弱点と成長を分析します。</p>
                 </div>
                 <div class="menu-card" onclick="switchView('compare')">
                     <div class="card-num">02</div>
@@ -941,7 +1020,7 @@
 
             <div class="chart-layout">
                 <div class="chart-wrapper radar-container">
-                    <h3 class="section-title">分野別バランス分析（6点満点）</h3>
+                    <h3 class="section-title">総合評価（カテゴリ別バランス・6点満点）</h3>
                     <div class="line-toggle-bar" id="personal-line-toggles">
                         <span class="line-toggle-title">目標基準ライン</span>
                         <button type="button" class="line-toggle-btn on" data-line="150キロライン" aria-pressed="true" onclick="togglePersonalLine(this)">150キロ</button>
@@ -955,8 +1034,12 @@
                 </div>
 
                 <div class="chart-wrapper line-container">
-                    <h3 class="section-title">種目別 記録推移</h3>
-                    <div class="control-row" style="margin-bottom: 10px;">
+                    <h3 class="section-title" id="personal-trend-title">総合評価の推移</h3>
+                    <div class="trend-tabs" role="tablist" aria-label="推移の切り替え">
+                        <button type="button" class="trend-tab-btn on" id="trend-tab-group" aria-pressed="true" onclick="setPersonalTrendMode('group')">総合評価の推移</button>
+                        <button type="button" class="trend-tab-btn" id="trend-tab-event" aria-pressed="false" onclick="setPersonalTrendMode('event')">各種目の記録の推移</button>
+                    </div>
+                    <div class="control-row" id="personal-event-row" style="margin-bottom: 10px; display:none;">
                         <div class="control-item">
                             <label>種目</label>
                             <select id="personal-event" onchange="updatePersonalView()"></select>
@@ -977,6 +1060,9 @@
                     </div>
                 </div>
             </div>
+
+            <div id="personal-category-cards" class="category-cards"></div>
+            <div id="personal-best-card" class="best-card"></div>
         </div>
 
         <div id="view-compare" class="view">
@@ -1032,26 +1118,26 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr class="criteria-group-row"><td colspan="7">フィジカル分野</td></tr>
+                        <tr class="criteria-group-row"><td colspan="7">体組成</td></tr>
                         <tr><td>除脂肪指数</td><td>&gt;22</td><td>21</td><td>20</td><td>19</td><td>18</td><td>18&gt;</td></tr>
-                        <tr class="criteria-group-row"><td colspan="7">プライオ分野</td></tr>
+                        <tr class="criteria-group-row"><td colspan="7">プライオ</td></tr>
                         <tr><td>垂直跳び</td><td>&gt;75cm</td><td>65cm</td><td>60cm</td><td>55cm</td><td>45cm</td><td>45cm&gt;</td></tr>
                         <tr><td>三段跳び</td><td>&gt;8.5m</td><td>8.0m</td><td>7.5m</td><td>7.0m</td><td>6.8m</td><td>6.5m&gt;</td></tr>
-                        <tr><td>5kgMB</td><td>&gt;15m</td><td>13m</td><td>11m</td><td>9m</td><td>7m</td><td>5m&gt;</td></tr>
-                        <tr><td>DL 速度</td><td>&gt;2.0m/秒</td><td>1.8m/秒</td><td>1.6m/秒</td><td>1.4m/秒</td><td>1.2m/秒</td><td>1.0m/秒&gt;</td></tr>
-                        <tr class="criteria-group-row"><td colspan="7">筋力分野</td></tr>
+                        <tr><td>MBバックスロー</td><td>&gt;15m</td><td>13m</td><td>11m</td><td>9m</td><td>7m</td><td>5m&gt;</td></tr>
+                        <tr><td>DL挙上速度</td><td>&gt;2.0m/秒</td><td>1.8m/秒</td><td>1.6m/秒</td><td>1.4m/秒</td><td>1.2m/秒</td><td>1.0m/秒&gt;</td></tr>
+                        <tr class="criteria-group-row"><td colspan="7">筋力</td></tr>
                         <tr><td>BSQ</td><td>&gt;200kg</td><td>185kg</td><td>160kg</td><td>140kg</td><td>120kg</td><td>110kg&gt;</td></tr>
                         <tr><td>BP</td><td>&gt;110kg</td><td>100kg</td><td>85kg</td><td>75kg</td><td>65kg</td><td>55kg&gt;</td></tr>
                         <tr><td>KWテスト</td><td>支持なし可能</td><td>支持なし可能</td><td>支持あり可能</td><td>支持あり可能</td><td>支持あり不可</td><td>支持あり困難</td></tr>
-                        <tr class="criteria-group-row"><td colspan="7">スプリント分野</td></tr>
-                        <tr><td>10m</td><td>&lt;1.65秒</td><td>1.75秒</td><td>1.8秒</td><td>1.85秒</td><td>1.9秒</td><td>2.0秒&lt;</td></tr>
-                        <tr><td>30m</td><td>&lt;3.8秒</td><td>4.0秒</td><td>4.1秒</td><td>4.2秒</td><td>4.3秒</td><td>4.4秒&lt;</td></tr>
-                        <tr class="criteria-group-row"><td colspan="7">上半身可動域分野</td></tr>
+                        <tr class="criteria-group-row"><td colspan="7">スプリント</td></tr>
+                        <tr><td>10m走</td><td>&lt;1.65秒</td><td>1.75秒</td><td>1.8秒</td><td>1.85秒</td><td>1.9秒</td><td>2.0秒&lt;</td></tr>
+                        <tr><td>30m走</td><td>&lt;3.8秒</td><td>4.0秒</td><td>4.1秒</td><td>4.2秒</td><td>4.3秒</td><td>4.4秒&lt;</td></tr>
+                        <tr class="criteria-group-row"><td colspan="7">上半身柔軟</td></tr>
                         <tr><td>ブリッジ</td><td>◎</td><td>〇</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
                         <tr><td>胸郭回旋</td><td>◎</td><td>〇</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
                         <tr><td>広背筋</td><td>◎</td><td>◎</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
-                        <tr class="criteria-group-row"><td colspan="7">下半身可動域分野</td></tr>
-                        <tr><td>90:90</td><td>◎</td><td>〇</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
+                        <tr class="criteria-group-row"><td colspan="7">下半身柔軟</td></tr>
+                        <tr><td>90-90</td><td>◎</td><td>〇</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
                         <tr><td>開脚</td><td>◎</td><td>〇</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
                         <tr><td>股関節外旋</td><td>◎</td><td>〇</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
                         <tr><td>立位前屈</td><td>◎</td><td>◎</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
@@ -1082,22 +1168,33 @@
 
             <div id="print-sheet" class="print-sheet">
                 <div class="print-header">
-                    <h2>体力測定個票 <span>PITCHERS LAB REPORT</span></h2>
-                    <div class="print-meta">
-                        <div>氏名: <span id="print-meta-player">--</span></div>
-                        <div>測定月: <span id="print-meta-month">--</span></div>
+                    <div class="print-header-top">
+                        <div class="print-logo">
+                            <span class="logo-en">SHOWA PITCHERS LAB</span>
+                            <span class="logo-ja">庄和高校野球部 投手陣</span>
+                        </div>
+                        <div class="print-title">
+                            <h2>体力測定個票</h2>
+                            <span>PITCHERS LAB REPORT</span>
+                        </div>
+                        <div class="print-meta">
+                            <div>氏名: <span id="print-meta-player">--</span></div>
+                            <div>測定月: <span id="print-meta-month">--</span></div>
+                        </div>
                     </div>
+                    <div class="print-header-rule"></div>
                 </div>
+                <h3 class="print-overall-title">総合評価</h3>
 
                 <div class="print-charts">
                     <div class="print-chart-box">
-                        <h4>分野別バランス分析（6点満点）</h4>
+                        <h4>総合評価（カテゴリ別バランス・6点満点）</h4>
                         <div class="canvas-holder">
                             <canvas id="printRadarChart"></canvas>
                         </div>
                     </div>
                     <div class="print-chart-box">
-                        <h4>分野別平均点の推移（折れ線グラフ）</h4>
+                        <h4>総合評価の推移（カテゴリ別平均点）</h4>
                         <div class="canvas-holder">
                             <canvas id="printGroupLineChart"></canvas>
                         </div>
@@ -1159,13 +1256,136 @@
     };
 
     const eventGroups = {
-        "フィジカル分野": ["除脂肪指数"],
-        "プライオ分野": ["垂直跳び", "三段跳び", "5kgMB", "DL 速度"],
-        "筋力分野": ["BSQ", "BP", "KWテスト"],
-        "スプリント分野": ["10m", "30m"],
-        "上半身可動域分野": ["ブリッジ", "胸郭回旋", "広背筋"],
-        "下半身可動域分野": ["90:90", "開脚", "股関節外旋", "立位前屈", "足首"]
+        "体組成": ["除脂肪指数"],
+        "プライオ": ["垂直跳び", "三段跳び", "5kgMB", "DL 速度"],
+        "筋力": ["BSQ", "BP", "KWテスト"],
+        "スプリント": ["10m", "30m"],
+        "上半身柔軟": ["ブリッジ", "胸郭回旋", "広背筋"],
+        "下半身柔軟": ["90:90", "開脚", "股関節外旋", "立位前屈", "足首"]
     };
+
+
+    // 種目の表示名（データ列名は内部キーとして維持し、表示だけチームポータルに合わせる）
+    const eventDisplayNames = {
+        "5kgMB": "MBバックスロー",
+        "DL 速度": "DL挙上速度",
+        "10m": "10m走",
+        "30m": "30m走",
+        "90:90": "90-90"
+    };
+    function eventLabel(eventName) {
+        return eventDisplayNames[eventName] || eventName;
+    }
+    function formatRecord(eventName, value) {
+        if (value === null || value === undefined || value === "") return "-";
+        return value + (eventUnits[eventName] || "");
+    }
+    function rowFor(playerName, month) {
+        return allData.find(d => d['氏名'] === playerName && d['測定月'] === month) || null;
+    }
+    function previousMonthFor(playerName, month) {
+        const months = [...new Set(allData
+            .filter(d => d['氏名'] === playerName && d['測定月'] && d['測定月'] < month)
+            .map(d => d['測定月']))].sort();
+        return months.length > 0 ? months[months.length - 1] : null;
+    }
+    // 全期間のベスト記録（数値は種目の方向性、定性評価は最良ランク）
+    function bestRecordFor(playerName, eventName) {
+        const crit = criteria[eventName];
+        let best = null;
+        allData.filter(d => d['氏名'] === playerName && d['測定月']).forEach(row => {
+            const value = row[eventName];
+            if (value === null || value === undefined || value === "") return;
+            let rank;
+            if (crit && crit.type === 'category') {
+                rank = crit.ranks.indexOf(value);
+                if (rank < 0) return;
+            } else {
+                const num = parseFloat(value);
+                if (isNaN(num)) return;
+                rank = crit && crit.type === 'lower' ? -num : num;
+            }
+            if (!best || rank > best.rank) best = { value: value, month: row['測定月'], rank: rank };
+        });
+        return best;
+    }
+    function renderPersonalCategoryCards(playerName, month) {
+        const wrap = document.getElementById('personal-category-cards');
+        if (!wrap) return;
+        const row = rowFor(playerName, month);
+        const prevMonth = previousMonthFor(playerName, month);
+        const prevRow = prevMonth ? rowFor(playerName, prevMonth) : null;
+        wrap.innerHTML = '';
+        Object.entries(eventGroups).forEach(([groupName, events]) => {
+            const card = document.createElement('section');
+            card.className = 'category-card';
+            const avg = getGroupAvgScore(playerName, month, groupName);
+            const head = document.createElement('div');
+            head.className = 'category-card-head';
+            const title = document.createElement('h3');
+            title.textContent = groupName;
+            const pill = document.createElement('span');
+            pill.className = 'avg-pill';
+            pill.textContent = '平均 ' + (avg !== null ? avg.toFixed(1) : '-');
+            head.append(title, pill);
+            card.appendChild(head);
+            const headRow = document.createElement('div');
+            headRow.className = 'record-row head';
+            headRow.innerHTML = '<span>種目</span><span class="record-value">今回</span><span class="record-prev">'
+                + (prevMonth ? '前回（' + prevMonth + '）' : '前回') + '</span><span class="record-score">点数</span>';
+            card.appendChild(headRow);
+            events.forEach(ev => {
+                const line = document.createElement('div');
+                line.className = 'record-row';
+                const name = document.createElement('span');
+                name.className = 'record-event';
+                name.textContent = eventLabel(ev);
+                const cur = document.createElement('span');
+                cur.className = 'record-value';
+                cur.textContent = formatRecord(ev, row ? row[ev] : null);
+                const prev = document.createElement('span');
+                prev.className = 'record-prev';
+                prev.textContent = formatRecord(ev, prevRow ? prevRow[ev] : null);
+                const score = calculateScore(ev, row ? row[ev] : null);
+                const scoreEl = document.createElement('span');
+                scoreEl.className = 'record-score';
+                scoreEl.textContent = score !== null ? score + '点' : '-';
+                line.append(name, cur, prev, scoreEl);
+                card.appendChild(line);
+            });
+            wrap.appendChild(card);
+        });
+    }
+    function renderPersonalBestCard(playerName) {
+        const card = document.getElementById('personal-best-card');
+        if (!card) return;
+        card.innerHTML = '';
+        const title = document.createElement('h3');
+        title.textContent = '種目別ベスト記録';
+        card.appendChild(title);
+        Object.entries(eventGroups).forEach(([groupName, events]) => {
+            const groupTitle = document.createElement('div');
+            groupTitle.className = 'best-group-title';
+            groupTitle.textContent = groupName;
+            card.appendChild(groupTitle);
+            events.forEach(ev => {
+                const best = bestRecordFor(playerName, ev);
+                const line = document.createElement('div');
+                line.className = 'best-row';
+                const name = document.createElement('span');
+                name.className = 'record-event';
+                name.textContent = eventLabel(ev);
+                const value = document.createElement('span');
+                value.className = 'record-value';
+                value.textContent = best ? formatRecord(ev, best.value) : '-';
+                const monthEl = document.createElement('span');
+                monthEl.className = 'best-month';
+                monthEl.textContent = best ? best.month : '-';
+                line.append(name, value, monthEl);
+                card.appendChild(line);
+            });
+        });
+    }
 
     const palette = ['#c8f31d', '#38bdf8', '#fb923c', '#f472b6', '#a78bfa', '#34d399', '#facc15'];
 
@@ -1216,6 +1436,21 @@
     function activePersonalLines() {
         return Array.from(document.querySelectorAll('#personal-line-toggles .line-toggle-btn.on'))
             .map(btn => btn.dataset.line);
+    }
+
+    // 推移タブ: 総合評価（カテゴリ別平均点）／各種目の記録
+    let personalTrendMode = 'group';
+    function setPersonalTrendMode(mode) {
+        personalTrendMode = mode;
+        const groupBtn = document.getElementById('trend-tab-group');
+        const eventBtn = document.getElementById('trend-tab-event');
+        if (groupBtn) { groupBtn.classList.toggle('on', mode === 'group'); groupBtn.setAttribute('aria-pressed', mode === 'group' ? 'true' : 'false'); }
+        if (eventBtn) { eventBtn.classList.toggle('on', mode === 'event'); eventBtn.setAttribute('aria-pressed', mode === 'event' ? 'true' : 'false'); }
+        const eventRow = document.getElementById('personal-event-row');
+        if (eventRow) eventRow.style.display = mode === 'event' ? '' : 'none';
+        const title = document.getElementById('personal-trend-title');
+        if (title) title.textContent = mode === 'group' ? '総合評価の推移' : '各種目の記録の推移';
+        updatePersonalView();
     }
 
     let allData = [];
@@ -1319,7 +1554,7 @@
             const section = document.createElement('div');
             section.className = 'input-section';
             const h = document.createElement('h3');
-            const groupEn = { 'フィジカル分野': 'PHYSICAL', 'プライオ分野': 'PLYOMETRICS', '筋力分野': 'STRENGTH', 'スプリント分野': 'SPRINT', '上半身可動域分野': 'UPPER MOBILITY', '下半身可動域分野': 'LOWER MOBILITY' }[groupName] || '';
+            const groupEn = { '体組成': 'BODY COMPOSITION', 'プライオ': 'PLYOMETRICS', '筋力': 'STRENGTH', 'スプリント': 'SPRINT', '上半身柔軟': 'UPPER FLEXIBILITY', '下半身柔軟': 'LOWER FLEXIBILITY' }[groupName] || '';
             h.innerHTML = '<span class="head-en">' + groupEn + '</span>' + groupName;
             section.appendChild(h);
             const grid = document.createElement('div');
@@ -1329,7 +1564,7 @@
                 item.className = 'input-item';
                 const label = document.createElement('label');
                 const unit = eventUnits[ev] ? '（' + eventUnits[ev] + '）' : '';
-                label.textContent = ev + unit;
+                label.textContent = eventLabel(ev) + unit;
                 item.appendChild(label);
                 let field;
                 if (criteria[ev].type === 'category') {
@@ -1640,7 +1875,7 @@
         for (const [groupName, events] of Object.entries(eventGroups)) {
             const optgroup = document.createElement('optgroup');
             optgroup.label = `【 ${groupName} 】`;
-            events.forEach(ev => optgroup.appendChild(new Option(ev, ev)));
+            events.forEach(ev => optgroup.appendChild(new Option(eventLabel(ev), ev)));
             pEvent.appendChild(optgroup);
         }
 
@@ -1660,7 +1895,7 @@
         for (const [groupName, events] of Object.entries(eventGroups)) {
             const optgroup = document.createElement('optgroup');
             optgroup.label = `【 ${groupName} 記録 】`;
-            events.forEach(ev => optgroup.appendChild(new Option(ev, ev)));
+            events.forEach(ev => optgroup.appendChild(new Option(eventLabel(ev), ev)));
             cEvent.appendChild(optgroup);
         }
 
@@ -1798,9 +2033,9 @@
 
     // ===== アドバイス =====
     // 指導者ヒアリング（advice-rules.md）に基づく判定:
-    // 筋力・フィジカルが土台で優先、筋力と可動域は両輪。体組成・可動域・筋力は通年、
+    // 筋力・体組成が土台で優先、筋力と柔軟は両輪。体組成・柔軟・筋力は通年、
     // スプリント・プライオの向上はパワー期のみ（プライオをスプリントより優先）。
-    const POWER_GROUPS = ["プライオ分野", "スプリント分野"];
+    const POWER_GROUPS = ["プライオ", "スプリント"];
     // 期分け（測定月で判定する月単位の近似）
     const PHASE_BY_MONTH = {
         1: "筋肥大期", 2: "筋肥大期", 3: "筋力期", 4: "パワー期",
@@ -1809,11 +2044,11 @@
     };
     // 弱点選定の優先度重み（大きいほど優先して指摘する）
     const GROUP_PRIORITY = {
-        "筋力分野": 0.6, "上半身可動域分野": 0.6, "下半身可動域分野": 0.6, "フィジカル分野": 0.5,
-        "プライオ分野": 0.25, "スプリント分野": 0
+        "筋力": 0.6, "上半身柔軟": 0.6, "下半身柔軟": 0.6, "体組成": 0.5,
+        "プライオ": 0.25, "スプリント": 0
     };
-    const FOUNDATION_ORDER = ["筋力分野", "上半身可動域分野", "下半身可動域分野", "フィジカル分野"];
-    const MOBILITY_GROUPS = ["上半身可動域分野", "下半身可動域分野"];
+    const FOUNDATION_ORDER = ["筋力", "上半身柔軟", "下半身柔軟", "体組成"];
+    const MOBILITY_GROUPS = ["上半身柔軟", "下半身柔軟"];
 
     function phaseOfMonth(month) {
         return PHASE_BY_MONTH[month] || "筋肥大期";
@@ -1879,8 +2114,8 @@
         }
 
         // 弱点選定: 実効スコア（分野スコア − 優先度重み）の低い順に最大2分野
-        // 両輪判定は筋力と上半身可動域・下半身可動域それぞれで行う
-        const strength = byGroup["筋力分野"];
+        // 両輪判定は筋力と上半身柔軟・下半身柔軟それぞれで行う
+        const strength = byGroup["筋力"];
         const wheelPairs = [];
         MOBILITY_GROUPS.forEach(mg => {
             const mobility = byGroup[mg];
@@ -1925,16 +2160,16 @@
 
         // ② 弱点の指摘（最大2分野）
         if (weak.length === 0) {
-            lines.push(`現時点で優先して直すべき大きな弱点はなく、土台である筋力・可動域・フィジカルを通年で伸ばし続け、バランスを崩さないことが課題になる。`);
+            lines.push(`現時点で優先して直すべき大きな弱点はなく、土台である筋力・柔軟・体組成を通年で伸ばし続け、バランスを崩さないことが課題になる。`);
         } else if (weakPowerOnly) {
             const names = weak.map(g => groupLabel(g.group)).join('・');
-            lines.push(`相対的に弱いのは<strong>${names}</strong>だが、今の時期の優先課題にはせず、パワー期に伸ばす計画として土台である筋力・可動域・フィジカルを優先する。`);
+            lines.push(`相対的に弱いのは<strong>${names}</strong>だが、今の時期の優先課題にはせず、パワー期に伸ばす計画として土台である筋力・柔軟・体組成を優先する。`);
         } else {
             const weakNames = weak.map(g => `「${groupLabel(g.group)}」`).join('と');
             let weakLine = overallLow
                 ? `全体的に水準が低いため土台から順に取り組み、まず${weakNames}を優先すること（ここが上がらないと他の分野も伸びにくい）`
-                : `優先して取り組むのは${weakNames}で、筋力・フィジカルが土台、可動域と両輪で進めることが前提になる`;
-            // 筋力と可動域（上半身・下半身）の両輪（低い方を他方の水準へ）
+                : `優先して取り組むのは${weakNames}で、筋力・体組成が土台、柔軟と両輪で進めることが前提になる`;
+            // 筋力と柔軟（上半身・下半身）の両輪（低い方を他方の水準へ）
             const wheelNotes = [];
             const notedLower = new Set();
             wheelPairs.forEach(w => {
@@ -1951,18 +2186,18 @@
             // 分野別の具体策（体組成は栄養、筋力はBSQ重視、プライオ優先）
             const detail = [];
             weak.forEach(g => {
-                if (g.group === "フィジカル分野") {
-                    detail.push(`<strong>フィジカル</strong>は食事・増量まで踏み込み、朝食必須・3時間おきにタンパク質20g・1日で体重×2gのタンパク質を目安に筋肉量の土台を大きくしていくこと。体組成は時間を割けば絶対に改善するので、食事に時間を割いて継続すること。`);
-                } else if (g.group === "筋力分野") {
+                if (g.group === "体組成") {
+                    detail.push(`<strong>体組成</strong>は食事・増量まで踏み込み、朝食必須・3時間おきにタンパク質20g・1日で体重×2gのタンパク質を目安に筋肉量の土台を大きくしていくこと。体組成は時間を割けば絶対に改善するので、食事に時間を割いて継続すること。`);
+                } else if (g.group === "筋力") {
                     const bsq = g.events.find(e => e.event === "BSQ");
                     if (bsq && bsq.score < 4) {
                         detail.push(`<strong>筋力</strong>では下半身のBSQを特に重視し、投球の土台として計画的に伸ばしていくこと。`);
                     } else {
-                        detail.push(`<strong>筋力</strong>は${g.weakestEvents.slice(0, 2).join('・')}を中心に、土台として計画的に伸ばしていくこと。`);
+                        detail.push(`<strong>筋力</strong>は${g.weakestEvents.slice(0, 2).map(eventLabel).join('・')}を中心に、土台として計画的に伸ばしていくこと。`);
                     }
-                } else if (g.group === "プライオ分野") {
+                } else if (g.group === "プライオ") {
                     detail.push(`<strong>プライオ</strong>の弱さはスプリントより優先して扱い、跳躍・出力の向上を重点課題とすること。`);
-                } else if (g.group === "スプリント分野") {
+                } else if (g.group === "スプリント") {
                     detail.push(`<strong>スプリント</strong>は走行の出力を高める練習を重点的に行い、プライオと合わせて伸ばしていくこと。`);
                 }
             });
@@ -1974,15 +2209,15 @@
             lines.push(`一方で<strong>${groupLabel(drop.group)}</strong>は前回より落ちているため、測定条件や体調の影響も含め次回までに戻していくこと。`);
         }
 
-        // ③ 可動域の種目別指摘（×・△は各種目ごとに、上半身/下半身に分けて）
+        // ③ 柔軟の種目別指摘（×・△は各種目ごとに、上半身/下半身に分けて）
         // 上下のバランスが悪い場合は明示し、上半身は胸郭メニュー、下半身は股関節メニューを指摘する
-        const MOBILITY_MENU = { "上半身可動域分野": "胸郭メニュー", "下半身可動域分野": "股関節メニュー" };
+        const MOBILITY_MENU = { "上半身柔軟": "胸郭メニュー", "下半身柔軟": "股関節メニュー" };
         const mobilityParts = [];
         const badMobility = [];
         MOBILITY_GROUPS.forEach(mg => {
             const issues = (eventGroups[mg] || [])
                 .filter(ev => row[ev] === "×" || row[ev] === "△")
-                .map(ev => `${ev}（${row[ev]}）`);
+                .map(ev => `${eventLabel(ev)}（${row[ev]}）`);
             if (issues.length > 0) mobilityParts.push(`${groupLabel(mg)}では${issues.join('・')}`);
             const g = byGroup[mg];
             if (issues.length > 0 || (g && g.score < 4)) badMobility.push(mg);
@@ -1992,27 +2227,27 @@
                 ? `${mobilityParts.join('、')}が課題であり、筋力と両輪の分野として通年で各種目ごとに改善していくこと。`
                 : `${badMobility.map(mg => groupLabel(mg)).join('・')}が課題であり、筋力と両輪の分野として通年で改善していくこと。`;
             // 上半身と下半身のバランス（差が大きく、低い方が水準未満の場合）
-            const upper = byGroup["上半身可動域分野"];
-            const lowerBody = byGroup["下半身可動域分野"];
+            const upper = byGroup["上半身柔軟"];
+            const lowerBody = byGroup["下半身柔軟"];
             if (upper && lowerBody
                 && Math.abs(upper.score - lowerBody.score) >= 1
                 && Math.min(upper.score, lowerBody.score) < 4) {
                 const lagging = upper.score < lowerBody.score ? "上半身" : "下半身";
-                mobilityLine += `上半身と下半身の可動域のバランスが悪く、<strong>${lagging}</strong>が遅れている。`;
+                mobilityLine += `上半身と下半身の柔軟のバランスが悪く、<strong>${lagging}</strong>が遅れている。`;
             }
             const menus = badMobility.map(mg =>
-                `${groupLabel(mg).replace('可動域', '')}は<strong>${MOBILITY_MENU[mg]}</strong>`);
+                `${groupLabel(mg).replace('柔軟', '')}は<strong>${MOBILITY_MENU[mg]}</strong>`);
             mobilityLine += `${menus.join('、')}を重点的に行うこと。柔軟は時間を割けば絶対に改善するので、毎日時間を確保して取り組むこと。`;
             lines.push(mobilityLine);
         }
 
         // ④ 時期テーマと今やること
         if (phase === "パワー期") {
-            lines.push(`今はパワー期でスプリント・プライオの向上を目指す時期にあたり、体組成・可動域・筋力を通年で伸ばしながら跳躍・走行の出力を高める練習の質を上げること。`);
+            lines.push(`今はパワー期でスプリント・プライオの向上を目指す時期にあたり、体組成・柔軟・筋力を通年で伸ばしながら跳躍・走行の出力を高める練習の質を上げること。`);
         } else if (phase === "筋力期") {
-            lines.push(`今は筋力期で筋力を中心に土台を固める時期にあたり、体組成・可動域も通年で伸ばし、スプリント・プライオは次のパワー期に伸ばす計画とする。`);
+            lines.push(`今は筋力期で筋力を中心に土台を固める時期にあたり、体組成・柔軟も通年で伸ばし、スプリント・プライオは次のパワー期に伸ばす計画とする。`);
         } else {
-            lines.push(`今は筋肥大期で体組成・可動域・筋力を通年で伸ばす時期にあたり、スプリント・プライオはパワー期に伸ばす計画として今は土台づくりを優先する。`);
+            lines.push(`今は筋肥大期で体組成・柔軟・筋力を通年で伸ばす時期にあたり、スプリント・プライオはパワー期に伸ばす計画として今は土台づくりを優先する。`);
         }
         return lines;
     }
@@ -2035,6 +2270,8 @@
         const lines = activePersonalLines();
 
         renderAdvice(player, radarMonth);
+        renderPersonalCategoryCards(player, radarMonth);
+        renderPersonalBestCard(player);
 
         const groups = Object.keys(eventGroups);
         const radarData = groups.map(g => getGroupAvgScore(player, radarMonth, g) || 0);
@@ -2095,26 +2332,43 @@
 
         const labels = generateMonthRange(start, end);
         const displayLabels = labels.map(l => parseInt(l.split('-')[1]) + '月');
-        const lineData = extractData(player, eventName, labels);
-        const isCategory = criteria[eventName]?.type === 'category';
-        const isLower = criteria[eventName]?.type === 'lower';
-        const unit = eventUnits[eventName] || "";
+        const groupMode = personalTrendMode === 'group';
+        const lineData = groupMode ? null : extractData(player, eventName, labels);
+        const isCategory = !groupMode && criteria[eventName]?.type === 'category';
+        const isLower = !groupMode && criteria[eventName]?.type === 'lower';
+        const unit = groupMode ? "点" : (eventUnits[eventName] || "");
 
-        const lineDatasets = [{
-            label: player,
-            data: lineData,
-            borderColor: '#c8f31d', backgroundColor: 'rgba(200,243,29,0.10)',
-            borderWidth: 3, pointRadius: 6, tension: 0, spanGaps: true
-        }];
+        const lineDatasets = groupMode
+            ? groups.map((g, i) => ({
+                label: g,
+                data: labels.map(m => {
+                    const score = getGroupAvgScore(player, m, g);
+                    return score !== null ? Math.round(score * 100) / 100 : null;
+                }),
+                borderColor: palette[i % palette.length],
+                backgroundColor: 'transparent',
+                borderWidth: 2, pointRadius: 4, tension: 0, spanGaps: true
+            }))
+            : [{
+                label: player + '（' + eventLabel(eventName) + '）',
+                data: lineData,
+                borderColor: '#c8f31d', backgroundColor: 'rgba(200,243,29,0.10)',
+                borderWidth: 3, pointRadius: 6, tension: 0, spanGaps: true
+            }];
 
         const lineAnnotations = {};
         lines.forEach((l, idx) => {
             const lineVal = parseInt(l.match(/(\d+)キロライン/)[1]);
             let yVal = null;
-            const crit = criteria[eventName];
-            if (crit) yVal = crit[lineVal];
+            if (groupMode) {
+                const scoreByLine = { 150: 6, 140: 5, 130: 4, 125: 3, 120: 2, 115: 1 };
+                yVal = scoreByLine[lineVal];
+            } else {
+                const crit = criteria[eventName];
+                if (crit) yVal = crit[lineVal];
+            }
 
-            if(yVal !== null) {
+            if(yVal !== null && yVal !== undefined) {
                 lineAnnotations[`line${idx}`] = {
                     type: 'line',
                     yMin: yVal,
@@ -2146,8 +2400,10 @@
                     annotation: { annotations: lineAnnotations },
                     datalabels: {
                         align: 'top', anchor: 'end', offset: 1, clamp: true,
-                        color: '#c8f31d', font: { weight: 'bold', size: 10 },
-                        formatter: v => v !== null ? v + unit : ''
+                        color: function(context) { return groupMode ? context.dataset.borderColor : '#c8f31d'; },
+                        font: { weight: 'bold', size: 10 },
+                        formatter: v => v !== null && v !== undefined
+                            ? (groupMode ? (Math.round(v*10)/10).toFixed(1) : v + unit) : ''
                     }
                 },
                 scales: {
@@ -2155,6 +2411,8 @@
                     y: {
                         grid: { color: 'rgba(147,167,201,0.18)' },
                         reverse: isLower,
+                        min: groupMode ? 0 : undefined,
+                        max: groupMode ? 6.5 : undefined,
                         type: isCategory ? 'category' : 'linear',
                         labels: isCategory ? criteria[eventName].ranks : undefined,
                         title: { display: unit !== "", text: `単位：${unit}` }
@@ -2362,22 +2620,18 @@
             }
         });
 
-        // 今回の記録：分野を左右2列に分けて表形式で表示（縦に長くしない）
+        // 今回の記録：カテゴリを左右2列に分けて表形式で表示（縦に長くしない）
         const tableContainer = document.getElementById('print-table-container');
         tableContainer.innerHTML = '';
-        const rowData = allData.find(d => d['氏名'] === player && d['測定月'] === month);
+        const rowData = rowFor(player, month);
 
         // 前回記録（同じ選手の直前の測定月。なければ「-」）
-        const prevMonths = [...new Set(allData
-            .filter(d => d['氏名'] === player && d['測定月'] && d['測定月'] < month)
-            .map(d => d['測定月']))].sort();
-        const prevMonth = prevMonths.length > 0 ? prevMonths[prevMonths.length - 1] : null;
-        const prevRowData = prevMonth
-            ? allData.find(d => d['氏名'] === player && d['測定月'] === prevMonth) : null;
+        const prevMonth = previousMonthFor(player, month);
+        const prevRowData = prevMonth ? rowFor(player, prevMonth) : null;
         const tableTitle = document.getElementById('print-table-title');
         if (tableTitle) tableTitle.textContent = prevMonth ? `今回の記録（前回：${prevMonth}）` : '今回の記録（前回記録なし）';
 
-        // 左列：フィジカル・プライオ・筋力（8種目）／右列：スプリント・上半身可動域・下半身可動域（10種目）
+        // 左列：体組成・プライオ・筋力（8種目）／右列：スプリント・上半身柔軟・下半身柔軟（10種目）
         const columnGroups = [groups.slice(0, 3), groups.slice(3)];
 
         columnGroups.forEach(colGroups => {
@@ -2387,49 +2641,57 @@
             const thead = document.createElement('thead');
             const headerRow = document.createElement('tr');
             const colgroup = document.createElement('colgroup');
-            ['17%', '21%', '17%', '17%', '11%', '17%'].forEach(w => {
+            ['30%', '19%', '19%', '12%', '20%'].forEach(w => {
                 const col = document.createElement('col');
                 col.style.width = w;
                 colgroup.appendChild(col);
             });
             table.appendChild(colgroup);
-            headerRow.innerHTML = '<th>分野</th><th>種目</th><th>今回</th><th>前回</th><th>点数</th><th>基準(130k)</th>';
+            headerRow.innerHTML = '<th>種目</th><th class="num">今回</th><th class="num">前回</th><th class="num">点数</th><th class="num">基準(130k)</th>';
             thead.appendChild(headerRow);
             table.appendChild(thead);
 
             const tbody = document.createElement('tbody');
             colGroups.forEach(g => {
                 const events = eventGroups[g];
-                events.forEach((ev, idx) => {
+                // カテゴリ見出し行＋平均ピルバッジ（チームポータル風）
+                const catRow = document.createElement('tr');
+                catRow.className = 'print-category-row';
+                const catCell = document.createElement('td');
+                catCell.colSpan = 5;
+                const avg = getGroupAvgScore(player, month, g);
+                catCell.textContent = g;
+                const pill = document.createElement('span');
+                pill.className = 'print-avg-pill';
+                pill.textContent = '平均 ' + (avg !== null ? avg.toFixed(1) : '-');
+                catCell.appendChild(pill);
+                catRow.appendChild(catCell);
+                tbody.appendChild(catRow);
+
+                events.forEach(ev => {
                     const tr = document.createElement('tr');
 
-                    if(idx === 0) {
-                        const tdGroup = document.createElement('td');
-                        tdGroup.rowSpan = events.length;
-                        tdGroup.textContent = g.replace('分野','');
-                        tdGroup.style.fontWeight = 'bold';
-                        tdGroup.style.backgroundColor = '#f4f7fb';
-                        tr.appendChild(tdGroup);
-                    }
-
                     const tdEvent = document.createElement('td');
-                    tdEvent.textContent = ev;
+                    tdEvent.textContent = eventLabel(ev);
                     tr.appendChild(tdEvent);
 
                     const val = rowData ? rowData[ev] : null;
                     const tdVal = document.createElement('td');
-                    tdVal.textContent = val !== null && val !== undefined && val !== "" ? val + (eventUnits[ev] || "") : "-";
+                    tdVal.className = 'num';
+                    tdVal.textContent = formatRecord(ev, val);
                     tdVal.style.fontWeight = 'bold';
                     tr.appendChild(tdVal);
 
                     const prevVal = prevRowData ? prevRowData[ev] : null;
                     const tdPrev = document.createElement('td');
-                    tdPrev.textContent = prevVal !== null && prevVal !== undefined && prevVal !== "" ? prevVal + (eventUnits[ev] || "") : "-";
+                    tdPrev.className = 'num';
+                    tdPrev.textContent = formatRecord(ev, prevVal);
                     tdPrev.style.color = '#666';
                     tr.appendChild(tdPrev);
 
                     const score = calculateScore(ev, val);
                     const tdScore = document.createElement('td');
+                    tdScore.className = 'num';
                     tdScore.textContent = score !== null ? score : "-";
                     if(score !== null) {
                         if(score >= 5) tdScore.style.color = '#d32f2f';
@@ -2439,6 +2701,7 @@
                     tr.appendChild(tdScore);
 
                     const tdCrit = document.createElement('td');
+                    tdCrit.className = 'num';
                     const crit = criteria[ev];
                     tdCrit.textContent = crit ? crit[130] + (eventUnits[ev] || "") : "-";
                     tdCrit.style.color = '#888';
