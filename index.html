@@ -2471,11 +2471,11 @@
         const headlineTask = weak.length === 0
             ? "大きな弱点なし"
             : weak.map(g => groupLabel(g.group)).join('・');
-        // 強みと呼べるのは分野平均4.0以上のみ。未満は本人内で相対的にマシなだけと示す
+        // 強みと呼べるのは分野平均4.0以上のみ。未満は本人の中では高くても基準未満と明示する
         const strengthCandidate = gain ? byGroup[gain.group] : highest;
         const headlineStrength = strengthCandidate && strengthCandidate.score >= 4
             ? `${groupLabel(strengthCandidate.group)}${gain ? '（向上中）' : ''}`
-            : `まだなし（${groupLabel(strengthCandidate.group)}が相対的にマシ）`;
+            : `まだなし（${groupLabel(strengthCandidate.group)}も基準未満）`;
         const headlineAction = weak.length === 0
             ? "土台を伸ばし続ける"
             : weakPowerOnly
@@ -2489,13 +2489,13 @@
         } else if (gain && byGroup[gain.group] && byGroup[gain.group].score >= 4) {
             lines.push(`前回と比べて<strong>${groupLabel(gain.group)}</strong>が向上して強みになっており、取り組みの成果が出ているため、この流れを継続すること。`);
         } else if (gain) {
-            lines.push(`前回と比べて<strong>${groupLabel(gain.group)}</strong>は向上しているが、まだ強みと呼べる水準には届いていないため、この流れを止めずに伸ばし続けること。`);
+            lines.push(`前回と比べて<strong>${groupLabel(gain.group)}</strong>は上がっているが、本人の中では高くても基準には届いていない。全体的に水準が低いため、特に<strong>体組成</strong>と<strong>柔軟性</strong>の向上を優先すること。`);
         } else if (spread < 0.8 && avg >= 4) {
             lines.push(`分野のバランスはよく取れており、偏りの小さい状態を保ちながら全体を少しずつ底上げしていくこと。`);
         } else if (highest.score >= 4) {
             lines.push(`本人の中では<strong>${groupLabel(highest.group)}</strong>が強みになっているため、この水準を維持しながら弱い分野との差を縮めていくこと。`);
         } else {
-            lines.push(`まだ強みと呼べる分野はなく、本人の中では<strong>${groupLabel(highest.group)}</strong>が相対的にマシなだけであるため、ここも含めて全体の水準を引き上げていくこと。`);
+            lines.push(`まだ強みと呼べる分野はない。<strong>${groupLabel(highest.group)}</strong>は本人の中では高いが、基準には届いていない。全体的に水準が低いため、特に<strong>体組成</strong>と<strong>柔軟性</strong>の向上を優先すること。`);
         }
 
         // ② 弱点の指摘（最大2分野）
@@ -2503,7 +2503,7 @@
             lines.push(`現時点で優先して直すべき大きな弱点はなく、土台である筋力・柔軟・体組成を通年で伸ばし続け、バランスを崩さないことが課題になる。`);
         } else if (weakPowerOnly) {
             const names = weak.map(g => groupLabel(g.group)).join('・');
-            lines.push(`相対的に弱いのは<strong>${names}</strong>だが、今の時期の優先課題にはせず、パワー期に伸ばす計画として土台である筋力・柔軟・体組成を優先する。`);
+            lines.push(`弱いのは<strong>${names}</strong>だが、今の時期の優先課題にはせず、パワー期に伸ばす計画として土台である筋力・柔軟・体組成を優先する。`);
         } else {
             const weakNames = weak.map(g => `「${groupLabel(g.group)}」`).join('と');
             let weakLine = overallLow
