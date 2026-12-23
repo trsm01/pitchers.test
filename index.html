@@ -1138,7 +1138,7 @@
                         </div>
                         <div class="input-item">
                             <label>氏名 *</label>
-                            <select id="input-player"></select>
+                            <select id="input-player" onchange="updateLeanPreview()"></select>
                         </div>
                     </div>
                     <p class="input-note">未測定の種目は空欄のまま送信できます。同じ選手・同じ測定月の記録が既にある場合は、送信時に上書きするか確認します。氏名が一覧にない場合は指導者に伝えてください。</p>
@@ -1171,7 +1171,23 @@
                     <div class="input-section">
                         <h3><span class="head-en">ROSTER</span>登録選手 <span id="admin-count"></span></h3>
                         <ul class="roster-list" id="admin-roster-list"></ul>
-                        <p class="input-note">各選手の目標ラインを設定できます。設定した目標ラインは、個人記録と個票に最初から表示されます（画面のボタンでオン／オフ切替可）。未設定の選手は130キロラインが表示されます。名簿から削除しても、過去の測定記録は消えません（閲覧・比較にはそのまま残ります）。</p>
+                        <p class="input-note">各選手の身長（cm）と目標ラインを設定できます。身長は除脂肪指数の自動計算に使います。設定した目標ラインは、個人記録と個票に最初から表示されます（画面のボタンでオン／オフ切替可）。未設定の選手は130キロラインが表示されます。名簿から削除しても、過去の測定記録は消えません（閲覧・比較にはそのまま残ります）。</p>
+                    </div>
+                    <div class="input-section">
+                        <h3><span class="head-en">EDIT RECORD</span>記録を編集</h3>
+                        <div class="input-grid basic-grid">
+                            <div class="input-item">
+                                <label>選手</label>
+                                <select id="admin-edit-player" onchange="refreshAdminEditMonths()"></select>
+                            </div>
+                            <div class="input-item">
+                                <label>測定月</label>
+                                <select id="admin-edit-month" onchange="fillAdminEditFields()"></select>
+                            </div>
+                        </div>
+                        <div id="admin-edit-fields"></div>
+                        <button class="submit-btn" id="admin-edit-save" onclick="adminSaveRecord()">この内容で保存する</button>
+                        <p class="input-note">空欄にした種目は測定なしとして保存されます。体重・体脂肪率と身長がそろっていれば除脂肪指数は自動計算で上書きされます。</p>
                     </div>
                 </div>
                 <div class="input-status" id="admin-status"></div>
@@ -1601,6 +1617,7 @@
     const TARGET_LINE_VALUES = [115, 120, 125, 130, 140, 150];
     const DEFAULT_TARGET_LINE = 130; // 未設定の選手の既定表示
     let playerTargets = {}; // 選手名 -> 目標ライン（数値）
+    let playerHeights = {}; // 選手名 -> 身長(cm)
     let personalTogglePlayer = null; // 個人記録トグルを初期化済みの選手
     let printTogglePlayer = null;    // 個票トグルを初期化済みの選手
 
@@ -1637,6 +1654,9 @@
     // 名簿（選手名＋目標ライン）をGASから取得して反映する
     function loadPlayerTargets() {
         gasJsonp('players', null, (res) => {
+            if (res && res.ok && res.heights && typeof res.heights === 'object') {
+                playerHeights = res.heights;
+            }
             if (res && res.ok && res.targets && typeof res.targets === 'object') {
                 playerTargets = res.targets;
                 // 表示中の選手に合わせてトグル初期状態を更新する
@@ -1798,6 +1818,33 @@
     // ===== 記録入力フォーム =====
     let inputFormBuilt = false;
 
+
+    // 除脂肪指数 = 除脂肪体重(kg) / 身長(m)^2、除脂肪体重 = 体重 × (1 - 体脂肪率/100)
+    function calcLeanIndex(name, weight, fatPercent) {
+        const heightCm = playerHeights[name];
+        const w = parseFloat(weight), f = parseFloat(fatPercent);
+        if (!heightCm || isNaN(w) || isNaN(f) || w <= 0) return null;
+        const leanMass = w * (1 - f / 100);
+        const heightM = heightCm / 100;
+        return Math.round((leanMass / (heightM * heightM)) * 100) / 100;
+    }
+    function updateLeanPreview() {
+        const el = document.getElementById('lean-preview');
+        if (!el) return;
+        const name = document.getElementById('input-player').value;
+        const w = document.getElementById('input-field-体重');
+        const f = document.getElementById('input-field-体脂肪率');
+        const heightCm = playerHeights[name];
+        const lean = calcLeanIndex(name, w ? w.value : '', f ? f.value : '');
+        if (!heightCm) {
+            el.textContent = '身長が未登録のため除脂肪指数は計算できません（指導者が管理画面で身長を登録してください）';
+        } else if (lean === null) {
+            el.textContent = '身長 ' + heightCm + 'cm／体重と体脂肪率を入れると除脂肪指数を自動計算します';
+        } else {
+            el.textContent = '身長 ' + heightCm + 'cm／除脂肪指数（自動計算）：' + lean;
+        }
+    }
+
     function initInputForm() {
         const monthEl = document.getElementById('input-month');
         if (!monthEl.value) {
@@ -1818,6 +1865,10 @@
             if (res && res.ok && res.targets && typeof res.targets === 'object') {
                 playerTargets = res.targets;
             }
+            if (res && res.ok && res.heights && typeof res.heights === 'object') {
+                playerHeights = res.heights;
+                updateLeanPreview();
+            }
             if (res && res.ok && Array.isArray(res.players) && res.players.length > 0) {
                 fillPlayers(res.players);
             }
@@ -1834,15 +1885,17 @@
             section.appendChild(h);
             const grid = document.createElement('div');
             grid.className = 'input-grid';
-            events.forEach(ev => {
+            const fieldEvents = groupName === '体組成' ? ['体重', '体脂肪率'] : events;
+            fieldEvents.forEach(ev => {
                 const item = document.createElement('div');
                 item.className = 'input-item';
                 const label = document.createElement('label');
-                const unit = eventUnits[ev] ? '（' + eventUnits[ev] + '）' : '';
+                const unit = ev === '体重' ? '（kg）' : ev === '体脂肪率' ? '（%）'
+                    : eventUnits[ev] ? '（' + eventUnits[ev] + '）' : '';
                 label.textContent = eventLabel(ev) + unit;
                 item.appendChild(label);
                 let field;
-                if (criteria[ev].type === 'category') {
+                if (criteria[ev] && criteria[ev].type === 'category') {
                     field = document.createElement('select');
                     field.add(new Option('（未入力）', ''));
                     [...criteria[ev].ranks].reverse().forEach(v => field.add(new Option(v, v)));
@@ -1859,9 +1912,20 @@
                 grid.appendChild(item);
             });
             section.appendChild(grid);
+            if (groupName === '体組成') {
+                const preview = document.createElement('p');
+                preview.className = 'input-note';
+                preview.id = 'lean-preview';
+                section.appendChild(preview);
+                ['体重', '体脂肪率'].forEach(ev => {
+                    const f = grid.querySelector('[data-event="' + ev + '"]');
+                    if (f) f.addEventListener('input', updateLeanPreview);
+                });
+            }
             wrap.appendChild(section);
         }
         inputFormBuilt = true;
+        updateLeanPreview();
     }
 
     function setInputStatus(text, cls) {
@@ -1980,13 +2044,17 @@
                 onDone(false, res);
                 return;
             }
+            if (res.heights && typeof res.heights === 'object') {
+                playerHeights = res.heights;
+            }
             if (res.targets && typeof res.targets === 'object') {
                 playerTargets = res.targets;
                 // 次に個人記録・個票を開いたとき新しい目標ラインで初期表示する
                 personalTogglePlayer = null;
                 printTogglePlayer = null;
             }
-            renderRoster(res.players || [], res.targets || {});
+            renderRoster(res.players || [], res.targets || {}, res.heights || {});
+            refreshAdminEditPlayers(res.players || []);
             onDone(true, res);
         });
     }
@@ -2009,8 +2077,9 @@
         });
     }
 
-    function renderRoster(players, targets) {
+    function renderRoster(players, targets, heights) {
         targets = targets || {};
+        heights = heights || {};
         document.getElementById('admin-count').textContent = '（' + players.length + '名）';
         const list = document.getElementById('admin-roster-list');
         list.innerHTML = '';
@@ -2051,11 +2120,34 @@
             targetSelect.onchange = () => adminSetTarget(name, targetSelect, targetStatus);
             targetWrap.append(targetLabel, targetSelect, targetStatus);
 
+            // 身長設定（変更したらすぐ保存）
+            const heightWrap = document.createElement('span');
+            heightWrap.className = 'roster-target';
+            const heightLabel = document.createElement('label');
+            heightLabel.textContent = '身長(cm)';
+            const heightInput = document.createElement('input');
+            heightInput.type = 'number';
+            heightInput.step = '0.1';
+            heightInput.min = '100';
+            heightInput.max = '220';
+            heightInput.inputMode = 'decimal';
+            heightInput.placeholder = '未登録';
+            heightInput.value = heights[name] ? heights[name] : '';
+            heightInput.dataset.prev = heightInput.value;
+            heightInput.setAttribute('aria-label', name + ' の身長');
+            const heightStatus = document.createElement('span');
+            heightStatus.className = 'roster-target-status';
+            heightStatus.dataset.player = name;
+            heightStatus.dataset.kind = 'height';
+            heightInput.onchange = () => adminSetHeight(name, heightInput, heightStatus);
+            heightWrap.append(heightLabel, heightInput, heightStatus);
+
             const del = document.createElement('button');
             del.className = 'roster-delete-btn';
             del.textContent = '削除';
             del.onclick = () => adminDeletePlayer(name, del);
             li.appendChild(left);
+            li.appendChild(heightWrap);
             li.appendChild(targetWrap);
             li.appendChild(del);
             list.appendChild(li);
@@ -2100,6 +2192,122 @@
                 statusEl.className = 'roster-target-status err';
             }
         }, { target: value === '' ? '' : Number(value) });
+    }
+
+
+    function adminSetHeight(name, input, statusEl) {
+        const value = input.value.trim();
+        const prev = input.dataset.prev || '';
+        input.disabled = true;
+        statusEl.textContent = '保存中…';
+        statusEl.className = 'roster-target-status';
+        adminRequest('setHeight', name, (ok) => {
+            if (ok) {
+                document.querySelectorAll('.roster-target-status[data-kind="height"]').forEach(el => {
+                    if (el.dataset.player === name) {
+                        el.textContent = value ? '保存しました' : '未登録に戻しました';
+                        el.className = 'roster-target-status ok';
+                    }
+                });
+                setAdminStatus(name + ' の身長を' + (value ? value + 'cmに設定しました。' : '未登録に戻しました。'), 'ok');
+            } else {
+                input.disabled = false;
+                input.value = prev;
+                statusEl.textContent = '保存できませんでした';
+                statusEl.className = 'roster-target-status err';
+            }
+        }, { height: value === '' ? '' : Number(value) });
+    }
+
+    // ===== 管理画面：記録編集 =====
+    function refreshAdminEditPlayers(players) {
+        const sel = document.getElementById('admin-edit-player');
+        if (!sel) return;
+        const current = sel.value;
+        sel.innerHTML = '';
+        players.forEach(name => sel.add(new Option(name, name)));
+        if (current && players.includes(current)) sel.value = current;
+        refreshAdminEditMonths();
+    }
+    function refreshAdminEditMonths() {
+        const player = document.getElementById('admin-edit-player').value;
+        const monthSel = document.getElementById('admin-edit-month');
+        const months = personalMonthsFor(player);
+        monthSel.innerHTML = '';
+        if (months.length === 0) {
+            monthSel.add(new Option('記録なし', ''));
+        } else {
+            months.forEach(m => monthSel.add(new Option(m, m)));
+            monthSel.value = months[months.length - 1];
+        }
+        fillAdminEditFields();
+    }
+    function fillAdminEditFields() {
+        const wrap = document.getElementById('admin-edit-fields');
+        if (!wrap) return;
+        const player = document.getElementById('admin-edit-player').value;
+        const month = document.getElementById('admin-edit-month').value;
+        const row = (player && month) ? rowFor(player, month) : null;
+        wrap.innerHTML = '';
+        for (const [groupName, events] of Object.entries(eventGroups)) {
+            const section = document.createElement('div');
+            section.className = 'input-section';
+            const h = document.createElement('h3');
+            h.textContent = groupName;
+            section.appendChild(h);
+            const grid = document.createElement('div');
+            grid.className = 'input-grid';
+            const fieldEvents = groupName === '体組成' ? ['体重', '体脂肪率', '除脂肪指数'] : events;
+            fieldEvents.forEach(ev => {
+                const item = document.createElement('div');
+                item.className = 'input-item';
+                const label = document.createElement('label');
+                const unit = ev === '体重' ? '（kg）' : ev === '体脂肪率' ? '（%）'
+                    : ev === '除脂肪指数' ? '（自動計算）'
+                    : eventUnits[ev] ? '（' + eventUnits[ev] + '）' : '';
+                label.textContent = eventLabel(ev) + unit;
+                item.appendChild(label);
+                let field;
+                if (criteria[ev] && criteria[ev].type === 'category') {
+                    field = document.createElement('select');
+                    field.add(new Option('（未入力）', ''));
+                    [...criteria[ev].ranks].reverse().forEach(v => field.add(new Option(v, v)));
+                } else {
+                    field = document.createElement('input');
+                    field.type = 'number';
+                    field.step = 'any';
+                    field.min = '0';
+                    field.inputMode = 'decimal';
+                }
+                field.dataset.event = ev;
+                field.value = row && row[ev] !== undefined && row[ev] !== null ? row[ev] : '';
+                item.appendChild(field);
+                grid.appendChild(item);
+            });
+            section.appendChild(grid);
+            wrap.appendChild(section);
+        }
+    }
+    function adminSaveRecord() {
+        const player = document.getElementById('admin-edit-player').value;
+        const month = document.getElementById('admin-edit-month').value;
+        if (!player || !month) { setAdminStatus('選手と測定月を選んでください。', 'err'); return; }
+        const values = {};
+        document.querySelectorAll('#admin-edit-fields [data-event]').forEach(field => {
+            values[field.dataset.event] = field.value.trim();
+        });
+        if (!confirm(month + '／' + player + ' の記録をこの内容で上書きします。よろしいですか？')) return;
+        const btn = document.getElementById('admin-edit-save');
+        btn.disabled = true;
+        btn.textContent = '保存中…';
+        adminRequest('updateRecord', player, (ok) => {
+            btn.disabled = false;
+            btn.textContent = 'この内容で保存する';
+            if (ok) {
+                setAdminStatus(month + '／' + player + ' の記録を保存しました。閲覧画面への反映には少し時間がかかる場合があります。', 'ok');
+                loadData();
+            }
+        }, { month: month, values: values });
     }
 
     function adminDeletePlayer(name, btn) {

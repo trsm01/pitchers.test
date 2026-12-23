@@ -15,6 +15,8 @@ var EVENT_COLUMNS = [
   "ブリッジ", "90:90", "開脚", "股関節外旋", "立位前屈",
   "足首", "胸郭回旋", "広背筋"
 ];
+// 体重・体脂肪率（除脂肪指数は身長と合わせて自動計算する）
+var BODY_COLUMNS = ["体重", "体脂肪率"];
 var CATEGORY_VALUES = {
   "KWテスト": ["支持あり困難", "支持あり不可", "支持あり可能", "支持なし可能"],
   "ブリッジ": ["×", "△", "〇", "◎"],
@@ -35,7 +37,7 @@ function doGet(e) {
     if (action === "submit") {
       result = submitRecord_(JSON.parse(e.parameter.data || "{}"));
     } else if (action === "players") {
-      result = { ok: true, players: getRosterNames_(), targets: getRosterTargets_() };
+      result = { ok: true, players: getRosterNames_(), targets: getRosterTargets_(), heights: getRosterHeights_() };
     } else if (action === "admin") {
       result = adminAction_(JSON.parse(e.parameter.data || "{}"));
     } else {
@@ -61,34 +63,10 @@ function submitRecord_(payload) {
     return { ok: false, code: "validation", message: "氏名が不正です" };
   }
 
-  var values = payload.values || {};
-  var rowValues = {};
-  var filled = 0;
-  for (var i = 0; i < EVENT_COLUMNS.length; i++) {
-    var col = EVENT_COLUMNS[i];
-    var raw = values[col];
-    if (raw === undefined || raw === null || String(raw).trim() === "") {
-      rowValues[col] = "";
-      continue;
-    }
-    filled++;
-    if (CATEGORY_VALUES[col]) {
-      var cat = String(raw).trim();
-      if (CATEGORY_VALUES[col].indexOf(cat) === -1) {
-        return { ok: false, code: "validation", message: col + " の値が不正です" };
-      }
-      rowValues[col] = cat;
-    } else {
-      var num = Number(String(raw).replace(/[０-９．]/g, function (s) {
-        return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
-      }));
-      if (!isFinite(num) || num < 0 || num > 10000) {
-        return { ok: false, code: "validation", message: col + " の数値が不正です" };
-      }
-      rowValues[col] = num;
-    }
-  }
-  if (filled === 0) {
+  var checked = validateValues_(payload.values || {});
+  if (!checked.ok) return checked;
+  var rowValues = checked.rowValues;
+  if (checked.filled === 0) {
     return { ok: false, code: "validation", message: "入力された種目がありません" };
   }
 
@@ -96,12 +74,13 @@ function submitRecord_(payload) {
   lock.waitLock(30000);
   try {
     var sheet = getTargetSheet_();
+    ensureBodyColumns_(sheet);
     var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0]
       .map(function (h) { return normalizeHeader_(h); });
     var colIndex = {};
     headers.forEach(function (h, idx) { colIndex[h] = idx; });
 
-    var required = ["タイムスタンプ", "測定月", "氏名"].concat(EVENT_COLUMNS);
+    var required = ["タイムスタンプ", "測定月", "氏名"].concat(EVENT_COLUMNS).concat(BODY_COLUMNS);
     for (var r = 0; r < required.length; r++) {
       if (colIndex[required[r]] === undefined) {
         return { ok: false, code: "sheet", message: "シートに列がありません：" + required[r] };
@@ -130,11 +109,12 @@ function submitRecord_(payload) {
       return { ok: false, code: "duplicate", message: "同じ選手・測定月の記録があります" };
     }
 
+    applyLeanIndex_(name, rowValues);
     var row = new Array(headers.length).fill("");
     row[colIndex["タイムスタンプ"]] = new Date();
     row[colIndex["測定月"]] = month;
     row[colIndex["氏名"]] = name;
-    EVENT_COLUMNS.forEach(function (col) { row[colIndex[col]] = rowValues[col]; });
+    EVENT_COLUMNS.concat(BODY_COLUMNS).forEach(function (col) { row[colIndex[col]] = rowValues[col]; });
 
     if (existingRow !== -1) {
       sheet.getRange(existingRow, 1, 1, headers.length).setValues([row]);
@@ -168,7 +148,7 @@ function adminAction_(payload) {
         names = seedRosterFromRecords_(sheet);
         entries = readRosterEntries_(sheet);
       }
-      return { ok: true, players: names, targets: targetsFromEntries_(entries) };
+      return { ok: true, players: names, targets: targetsFromEntries_(entries), heights: heightsFromEntries_(entries) };
     }
     if (op === "add") {
       if (!name || name.length > 50) {
@@ -177,9 +157,9 @@ function adminAction_(payload) {
       if (names.indexOf(name) !== -1) {
         return { ok: false, code: "duplicate_name", message: "その選手は既に名簿に登録されています" };
       }
-      sheet.appendRow([name, ""]); // 目標ライン（B列）は未設定で追加
+      sheet.appendRow([name, "", ""]); // 目標ライン（B列）・身長（C列）は未設定で追加
       entries = readRosterEntries_(sheet);
-      return { ok: true, players: names.concat([name]), targets: targetsFromEntries_(entries) };
+      return { ok: true, players: names.concat([name]), targets: targetsFromEntries_(entries), heights: heightsFromEntries_(entries) };
     }
     if (op === "delete") {
       var idx = names.indexOf(name);
@@ -189,7 +169,7 @@ function adminAction_(payload) {
       sheet.deleteRow(entries[idx].row); // 目標ラインごと行を削除
       names.splice(idx, 1);
       entries = readRosterEntries_(sheet);
-      return { ok: true, players: names, targets: targetsFromEntries_(entries) };
+      return { ok: true, players: names, targets: targetsFromEntries_(entries), heights: heightsFromEntries_(entries) };
     }
     if (op === "setTarget") {
       var tidx = names.indexOf(name);
@@ -207,7 +187,27 @@ function adminAction_(payload) {
       }
       sheet.getRange(entries[tidx].row, 2).setValue(target === null ? "" : target);
       entries = readRosterEntries_(sheet);
-      return { ok: true, players: names, targets: targetsFromEntries_(entries) };
+      return { ok: true, players: names, targets: targetsFromEntries_(entries), heights: heightsFromEntries_(entries) };
+    }
+    if (op === "setHeight") {
+      var hidx = names.indexOf(name);
+      if (hidx === -1) {
+        return { ok: false, code: "not_found", message: "その選手は名簿にいません" };
+      }
+      var hRaw = payload.height;
+      var height = null;
+      if (hRaw !== undefined && hRaw !== null && String(hRaw).trim() !== "") {
+        height = normalizeHeight_(hRaw);
+        if (height === null) {
+          return { ok: false, code: "validation", message: "身長は100〜220cmの範囲で入力してください" };
+        }
+      }
+      sheet.getRange(entries[hidx].row, 3).setValue(height === null ? "" : height);
+      entries = readRosterEntries_(sheet);
+      return { ok: true, players: names, targets: targetsFromEntries_(entries), heights: heightsFromEntries_(entries) };
+    }
+    if (op === "updateRecord") {
+      return updateRecord_(payload, names, entries);
     }
     return { ok: false, code: "validation", message: "不明な操作です" };
   } finally {
@@ -229,6 +229,10 @@ function ensureRosterSheet_() {
   if (String(sheet.getRange(1, 2).getValue() || "").trim() === "") {
     sheet.getRange(1, 2).setValue("目標ライン");
   }
+  // C列見出し「身長(cm)」
+  if (String(sheet.getRange(1, 3).getValue() || "").trim() === "") {
+    sheet.getRange(1, 3).setValue("身長(cm)");
+  }
   return sheet;
 }
 
@@ -248,12 +252,13 @@ function readRosterNames_(sheet) {
 function readRosterEntries_(sheet) {
   var lastRow = sheet.getLastRow();
   if (lastRow < 2) return [];
-  var values = sheet.getRange(2, 1, lastRow - 1, 2).getValues();
+  var values = sheet.getRange(2, 1, lastRow - 1, 3).getValues();
   var entries = [];
   values.forEach(function (row, i) {
     var name = String(row[0] || "").trim();
     if (name) {
-      entries.push({ name: name, target: normalizeTargetLine_(row[1]), row: i + 2 });
+      entries.push({ name: name, target: normalizeTargetLine_(row[1]),
+        height: normalizeHeight_(row[2]), row: i + 2 });
     }
   });
   return entries;
@@ -302,6 +307,131 @@ function seedRosterFromRecords_(rosterSheet) {
       .setValues(names.map(function (n) { return [n]; }));
   }
   return names;
+}
+
+
+// 身長(cm)の正規化（100〜220の数値だけ有効。それ以外・空欄は null）
+function normalizeHeight_(value) {
+  if (value === undefined || value === null || String(value).trim() === "") return null;
+  var num = Number(String(value).trim());
+  if (!isFinite(num) || num < 100 || num > 220) return null;
+  return Math.round(num * 10) / 10;
+}
+
+function heightsFromEntries_(entries) {
+  var heights = {};
+  entries.forEach(function (e) {
+    if (e.height !== null && e.height !== undefined) heights[e.name] = e.height;
+  });
+  return heights;
+}
+
+function getRosterHeights_() {
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var sheet = ss.getSheetByName(ROSTER_SHEET_NAME);
+  if (!sheet) return {};
+  return heightsFromEntries_(readRosterEntries_(sheet));
+}
+
+// 入力値の検証（種目＋体重・体脂肪率）
+function validateValues_(values) {
+  var rowValues = {};
+  var filled = 0;
+  var cols = EVENT_COLUMNS.concat(BODY_COLUMNS);
+  for (var i = 0; i < cols.length; i++) {
+    var col = cols[i];
+    var raw = values[col];
+    if (raw === undefined || raw === null || String(raw).trim() === "") {
+      rowValues[col] = "";
+      continue;
+    }
+    filled++;
+    if (CATEGORY_VALUES[col]) {
+      var cat = String(raw).trim();
+      if (CATEGORY_VALUES[col].indexOf(cat) === -1) {
+        return { ok: false, code: "validation", message: col + " の値が不正です" };
+      }
+      rowValues[col] = cat;
+    } else {
+      var num = Number(String(raw).replace(/[０-９．]/g, function (s) {
+        return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
+      }));
+      if (!isFinite(num) || num < 0 || num > 10000) {
+        return { ok: false, code: "validation", message: col + " の数値が不正です" };
+      }
+      if (col === "体重" && (num <= 0 || num > 300)) {
+        return { ok: false, code: "validation", message: "体重の数値が不正です" };
+      }
+      if (col === "体脂肪率" && (num < 0 || num > 70)) {
+        return { ok: false, code: "validation", message: "体脂肪率の数値が不正です" };
+      }
+      rowValues[col] = num;
+    }
+  }
+  return { ok: true, rowValues: rowValues, filled: filled };
+}
+
+// 体重・体脂肪率・身長から除脂肪指数を自動計算して rowValues に入れる
+// 除脂肪指数 = 除脂肪体重(kg) / 身長(m)^2、除脂肪体重 = 体重 × (1 - 体脂肪率/100)
+function applyLeanIndex_(name, rowValues) {
+  var weight = rowValues["体重"];
+  var fat = rowValues["体脂肪率"];
+  if (weight === "" || weight === undefined || fat === "" || fat === undefined) return;
+  var heightCm = getRosterHeights_()[name];
+  if (!heightCm) return; // 身長未登録なら計算できない（体重・体脂肪率だけ保存）
+  var leanMass = weight * (1 - fat / 100);
+  var heightM = heightCm / 100;
+  rowValues["除脂肪指数"] = Math.round((leanMass / (heightM * heightM)) * 100) / 100;
+}
+
+// 回答シートに体重・体脂肪率の列が無ければ末尾に追加する
+function ensureBodyColumns_(sheet) {
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0]
+    .map(function (h) { return normalizeHeader_(h); });
+  BODY_COLUMNS.forEach(function (col) {
+    if (headers.indexOf(col) === -1) {
+      sheet.getRange(1, sheet.getLastColumn() + 1).setValue(col);
+      headers.push(col);
+    }
+  });
+}
+
+// 管理画面からの記録編集（同じ選手・測定月の行を上書きする）
+function updateRecord_(payload, names, entries) {
+  var name = String(payload.name || "").trim();
+  var month = String(payload.month || "").trim();
+  if (!/^\d{4}-\d{2}$/.test(month)) {
+    return { ok: false, code: "validation", message: "測定月の形式が不正です" };
+  }
+  var checked = validateValues_(payload.values || {});
+  if (!checked.ok) return checked;
+  var rowValues = checked.rowValues;
+  applyLeanIndex_(name, rowValues);
+
+  var sheet = getTargetSheet_();
+  ensureBodyColumns_(sheet);
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0]
+    .map(function (h) { return normalizeHeader_(h); });
+  var colIndex = {};
+  headers.forEach(function (h, idx) { colIndex[h] = idx; });
+
+  var data = sheet.getDataRange().getValues();
+  var monthCol = colIndex["測定月"];
+  var nameCol = colIndex["氏名"];
+  for (var d = 1; d < data.length; d++) {
+    if (normalizeMonth_(data[d][monthCol]) === month &&
+        String(data[d][nameCol]).trim() === name) {
+      var row = data[d].slice();
+      while (row.length < headers.length) row.push("");
+      EVENT_COLUMNS.concat(BODY_COLUMNS).forEach(function (col) {
+        if (colIndex[col] !== undefined) row[colIndex[col]] = rowValues[col];
+      });
+      sheet.getRange(d + 1, 1, 1, headers.length).setValues([row]);
+      return { ok: true, players: names, targets: targetsFromEntries_(entries),
+        heights: heightsFromEntries_(entries), mode: "updated", row: d + 1 };
+    }
+  }
+  return { ok: false, code: "not_found", message: "その選手・測定月の記録が見つかりません" };
 }
 
 function sha256Hex_(text) {
