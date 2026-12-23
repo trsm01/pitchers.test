@@ -1141,7 +1141,7 @@
                             <select id="input-player" onchange="updateLeanPreview()"></select>
                         </div>
                     </div>
-                    <p class="input-note">未測定の種目は空欄のまま送信できます。同じ選手・同じ測定月の記録が既にある場合は、送信時に上書きするか確認します。氏名が一覧にない場合は指導者に伝えてください。</p>
+                    <p class="input-note">未測定の種目は空欄のまま送信できます。記録は複数回に分けて送信でき、空欄の種目は既存の記録を上書きしません。数値が変わる種目がある場合だけ、送信時に確認が出ます。氏名が一覧にない場合は指導者に伝えてください。</p>
                 </div>
                 <div id="input-fields"></div>
                 <button class="submit-btn" id="input-submit" onclick="submitRecord(false)">この内容で送信する</button>
@@ -1986,7 +1986,12 @@
                 document.querySelectorAll('#input-fields [data-event]').forEach(f => f.value = '');
                 loadData();
             } else if (res && res.code === 'duplicate') {
-                if (confirm(month + '／' + name + ' の記録が既にあります。今回の内容で上書きしますか？')) {
+                const lines = (res.changes || []).map(c =>
+                    '・' + eventLabel(c.event) + '：' + (c.from === '' ? '（未入力）' : c.from) + ' → ' + c.to);
+                const msg = month + '／' + name + ' の記録が既にあります。\n'
+                    + '次の種目の数値を上書きしますか？\n' + lines.join('\n')
+                    + '\n（空欄の種目は上書きされません）';
+                if (confirm(msg)) {
                     submitRecord(true);
                 } else {
                     setInputStatus('送信を中止しました。既存の記録はそのままです。', 'err');

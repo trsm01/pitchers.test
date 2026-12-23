@@ -105,16 +105,42 @@ function submitRecord_(payload) {
         break;
       }
     }
+    applyLeanIndex_(name, rowValues);
+
+    // 既存記録がある場合：空欄は上書きせず、値が変わる種目だけ確認を返す
     if (existingRow !== -1 && !payload.overwrite) {
-      return { ok: false, code: "duplicate", message: "同じ選手・測定月の記録があります" };
+      var existing = data[existingRow - 1];
+      var changes = [];
+      EVENT_COLUMNS.concat(BODY_COLUMNS).forEach(function (col) {
+        var next = rowValues[col];
+        if (next === "" || next === undefined) return;
+        var prev = existing[colIndex[col]];
+        if (String(prev === undefined || prev === null ? "" : prev) !== String(next)) {
+          changes.push({ event: col, from: (prev === undefined || prev === null ? "" : prev), to: next });
+        }
+      });
+      // 変わる種目が無ければ、空欄を埋めるだけなのでそのまま保存する
+      if (changes.length > 0) {
+        return { ok: false, code: "duplicate",
+          message: "同じ選手・測定月の記録があります", changes: changes };
+      }
     }
 
-    applyLeanIndex_(name, rowValues);
-    var row = new Array(headers.length).fill("");
+    var row = existingRow !== -1
+      ? data[existingRow - 1].slice()
+      : new Array(headers.length).fill("");
+    while (row.length < headers.length) row.push("");
     row[colIndex["タイムスタンプ"]] = new Date();
     row[colIndex["測定月"]] = month;
     row[colIndex["氏名"]] = name;
-    EVENT_COLUMNS.concat(BODY_COLUMNS).forEach(function (col) { row[colIndex[col]] = rowValues[col]; });
+    EVENT_COLUMNS.concat(BODY_COLUMNS).forEach(function (col) {
+      // 空欄では既存の値を消さない（複数回に分けた送信に対応）
+      if (rowValues[col] !== "" && rowValues[col] !== undefined) {
+        row[colIndex[col]] = rowValues[col];
+      } else if (existingRow === -1) {
+        row[colIndex[col]] = "";
+      }
+    });
 
     if (existingRow !== -1) {
       sheet.getRange(existingRow, 1, 1, headers.length).setValues([row]);
