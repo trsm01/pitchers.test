@@ -664,10 +664,10 @@
         .print-header h2 { margin: 0; color: #0d1b33; font-size: 1.8rem; letter-spacing: 2px; }
         .print-header h2 span { font-size: 0.8rem; letter-spacing: 0.35em; color: #7a8aa5; }
         .print-meta { display: flex; gap: 18px; align-items: center; font-size: 1.05rem; font-weight: bold; flex-wrap: wrap; }
-        .print-charts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
-        .print-chart-box { border: 1px solid #d7e0ee; border-radius: 8px; padding: 12px; background-color: #fafcfe; min-width: 0; }
+        .print-charts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-bottom: 16px; }
+        .print-chart-box { border: 1px solid #d7e0ee; border-radius: 8px; padding: 6px; background-color: #fafcfe; min-width: 0; }
         .print-chart-box h4 { margin: 0 0 8px; color: #222; font-size: 0.95rem; border-bottom: 1px dashed #d7e0ee; padding-bottom: 5px; }
-        .canvas-holder { position: relative; height: 260px; width: 100%; }
+        .canvas-holder { position: relative; height: 340px; width: 100%; }
         .print-table-section { margin-bottom: 16px; }
         .print-table-section h4, .print-advice-section h4 { margin: 0 0 8px; font-size: 0.95rem; border-bottom: 1px dashed #d7e0ee; padding-bottom: 5px; color: #222; }
         .print-tables-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -960,7 +960,7 @@
             .print-charts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 12px; }
             .print-chart-box { padding: 8px 6px; }
             .print-chart-box h4 { font-size: 0.72rem; margin-bottom: 5px; padding-bottom: 4px; line-height: 1.35; }
-            .canvas-holder { height: 190px; }
+            .canvas-holder { height: 260px; }
             .print-table-section { margin-bottom: 12px; }
             .print-table-section h4 { font-size: 0.85rem; margin-bottom: 6px; }
             .print-tables-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
@@ -1001,7 +1001,7 @@
         @media (max-width: 400px) {
             .brand h1 { font-size: 0.98rem; }
             .brand h1 span { font-size: 0.78rem; }
-            .canvas-holder { height: 165px; }
+            .canvas-holder { height: 220px; }
             .print-records-table { font-size: 0.52rem; }
             .print-chart-box h4 { font-size: 0.66rem; }
         }
@@ -1046,7 +1046,7 @@
             .print-charts { grid-template-columns: 1fr 1fr !important; gap: 3mm; margin-bottom: 3mm; }
             .print-chart-box { padding: 2mm; }
             .print-chart-box h4 { font-size: 9pt; margin-bottom: 1mm; padding-bottom: 1mm; }
-            .canvas-holder { height: 46mm; }
+            .canvas-holder { height: 58mm; }
             .print-table-section { margin-bottom: 3mm; }
             .print-table-section h4 { font-size: 9.5pt; margin-bottom: 1mm; padding-bottom: 1mm; }
             .print-tables-grid { grid-template-columns: 1fr 1fr !important; gap: 3mm; }
@@ -1493,6 +1493,19 @@
     function formatRecord(eventName, value) {
         if (!isMeasured(eventName, value)) return "-";
         return value + (eventUnits[eventName] || "");
+    }
+
+    // 前回→今回の増減（数値は差分、定性評価はランクの上下）
+    function formatDiff(eventName, prevVal, val) {
+        if (!isMeasured(eventName, prevVal) || !isMeasured(eventName, val)) return "-";
+        const crit = criteria[eventName];
+        if (crit && crit.type === 'category') {
+            const d = crit.ranks.indexOf(val) - crit.ranks.indexOf(prevVal);
+            return d > 0 ? '↑' : d < 0 ? '↓' : '→';
+        }
+        const diff = Math.round((parseFloat(val) - parseFloat(prevVal)) * 100) / 100;
+        if (diff === 0) return '±0';
+        return (diff > 0 ? '+' : '') + diff;
     }
     function rowFor(playerName, month) {
         return allData.find(d => d['氏名'] === playerName && d['測定月'] === month) || null;
@@ -3134,7 +3147,7 @@
                     r: {
                         min: 0, max: 6, ticks: { stepSize: 1, display: false }, 
                         grid: { color: '#d7e0ee' }, angleLines: { color: '#d7e0ee' },
-                        pointLabels: { font: { size: 9, weight: 'bold' }, color: '#333' }
+                        pointLabels: { font: { size: 11, weight: 'bold' }, color: '#333' }
                     }
                 },
                 plugins: {
@@ -3195,7 +3208,7 @@
             },
             options: {
                 responsive: true, maintainAspectRatio: false,
-                layout: { padding: { top: 14, right: 6 } },
+                layout: { padding: { top: 6, right: 66 } },
                 plugins: {
                     legend: { position: 'top', labels: { boxWidth: 10, font: { size: 9 }, color: '#333' } },
                     annotation: { annotations: Object.fromEntries(printLines.map((l, idx) => ['printLine' + idx, {
@@ -3207,11 +3220,13 @@
                         borderDash: [5, 5],
                         label: {
                             display: true,
-                            content: '【目標】' + l,
+                            content: l,
                             position: 'end',
+                            xAdjust: 36,
                             backgroundColor: personalLineColors[l] || 'rgba(255, 85, 85, 0.8)',
                             color: '#ffffff',
-                            font: { size: 9, weight: 'bold' }
+                            font: { size: 8, weight: 'bold' },
+                            padding: 2
                         }
                     }])) },
                     datalabels: { display: false }
@@ -3244,13 +3259,13 @@
             const thead = document.createElement('thead');
             const headerRow = document.createElement('tr');
             const colgroup = document.createElement('colgroup');
-            ['30%', '19%', '19%', '12%', '20%'].forEach(w => {
+            ['26%', '19%', '19%', '16%', '20%'].forEach(w => {
                 const col = document.createElement('col');
                 col.style.width = w;
                 colgroup.appendChild(col);
             });
             table.appendChild(colgroup);
-            headerRow.innerHTML = '<th>種目</th><th class="num">今回</th><th class="num">前回</th><th class="num">点数</th><th class="num">基準(' + printTarget + 'k)</th>';
+            headerRow.innerHTML = '<th>種目</th><th class="num">前回記録</th><th class="num">今回記録</th><th class="num">増減</th><th class="num">目標記録(' + printTarget + 'k)</th>';
             thead.appendChild(headerRow);
             table.appendChild(thead);
 
@@ -3279,29 +3294,25 @@
                     tr.appendChild(tdEvent);
 
                     const val = rowData ? rowData[ev] : null;
-                    const tdVal = document.createElement('td');
-                    tdVal.className = 'num';
-                    tdVal.textContent = formatRecord(ev, val);
-                    tdVal.style.fontWeight = 'bold';
-                    tr.appendChild(tdVal);
-
                     const prevVal = prevRowData ? prevRowData[ev] : null;
+
                     const tdPrev = document.createElement('td');
                     tdPrev.className = 'num';
                     tdPrev.textContent = formatRecord(ev, prevVal);
                     tdPrev.style.color = '#666';
                     tr.appendChild(tdPrev);
 
-                    const score = calculateScore(ev, val);
-                    const tdScore = document.createElement('td');
-                    tdScore.className = 'num';
-                    tdScore.textContent = score !== null ? score : "-";
-                    if(score !== null) {
-                        if(score >= 5) tdScore.style.color = '#d32f2f';
-                        else if(score <= 2) tdScore.style.color = '#0d47a1';
-                    }
-                    tdScore.style.fontWeight = 'bold';
-                    tr.appendChild(tdScore);
+                    const tdVal = document.createElement('td');
+                    tdVal.className = 'num';
+                    tdVal.textContent = formatRecord(ev, val);
+                    tdVal.style.fontWeight = 'bold';
+                    tr.appendChild(tdVal);
+
+                    const tdDiff = document.createElement('td');
+                    tdDiff.className = 'num';
+                    tdDiff.textContent = formatDiff(ev, prevVal, val);
+                    tdDiff.style.fontWeight = 'bold';
+                    tr.appendChild(tdDiff);
 
                     const tdCrit = document.createElement('td');
                     tdCrit.className = 'num';
