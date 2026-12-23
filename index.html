@@ -1030,6 +1030,7 @@
             .view { display: none !important; }
             .view.active { display: block !important; }
             .print-sheet {
+                zoom: 0.9;
                 box-shadow: none !important;
                 border: none !important;
                 background: #fff !important;
@@ -1046,7 +1047,7 @@
             .print-charts { grid-template-columns: 1fr 1fr !important; gap: 3mm; margin-bottom: 3mm; }
             .print-chart-box { padding: 2mm; }
             .print-chart-box h4 { font-size: 9pt; margin-bottom: 1mm; padding-bottom: 1mm; }
-            .canvas-holder { height: 64mm; }
+            .canvas-holder { height: 56mm; }
             .print-table-section { margin-bottom: 3mm; }
             .print-table-section h4 { font-size: 9.5pt; margin-bottom: 1mm; padding-bottom: 1mm; }
             .print-tables-grid { grid-template-columns: 1fr 1fr !important; gap: 3mm; }
@@ -3114,6 +3115,10 @@
         });
     }
 
+    window.addEventListener('beforeprint', () => {
+        if (printRadarChartInst) printRadarChartInst.resize();
+        if (printGroupLineChartInst) printGroupLineChartInst.resize();
+    });
     function updatePrintView() {
         if(allData.length === 0) return;
         
@@ -3173,7 +3178,7 @@
                     r: {
                         min: 0, max: 6, ticks: { stepSize: 1, display: false }, 
                         grid: { color: '#d7e0ee' }, angleLines: { color: '#d7e0ee' },
-                        pointLabels: { font: { size: 11, weight: 'bold' }, color: '#333', padding: 2, centerPointLabels: true }
+                        pointLabels: { font: { size: 10, weight: 'bold' }, color: '#333', padding: 0, centerPointLabels: true }
                     }
                 },
                 plugins: {
@@ -3209,7 +3214,7 @@
                 return s !== null ? Math.round(s * 100) / 100 : null;
             });
             groupDatasets.push({
-                label: g.replace('分野', ''),
+                label: ({ '上半身柔軟': '上半身', '下半身柔軟': '下半身' }[g] || g),
                 data: gData,
                 borderColor: color,
                 backgroundColor: 'transparent',
@@ -3231,7 +3236,7 @@
                 responsive: true, maintainAspectRatio: false,
                 layout: { padding: { top: 6, right: 8 } },
                 plugins: {
-                    legend: { position: 'top', labels: { boxWidth: 10, font: { size: 9 }, color: '#333' } },
+                    legend: { position: 'top', labels: { boxWidth: 8, boxHeight: 8, padding: 6, font: { size: 9 }, color: '#333' } },
                     annotation: { clip: false, annotations: Object.fromEntries(printLines.map((l, idx) => ['printLine' + idx, {
                         type: 'line',
                         clip: false,
