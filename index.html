@@ -1686,30 +1686,32 @@
 
 
     // ===== アドバイス =====
-    // スプリント・プライオはパワー期（3〜4月、6〜7月）に伸ばす前提で文面を切り替える
+    // 指導者ヒアリング（advice-rules.md）に基づく判定:
+    // 筋力・フィジカルが土台で優先、筋力と可動域は両輪。体組成・可動域・筋力は通年、
+    // スプリント・プライオの向上はパワー期のみ（プライオをスプリントより優先）。
     const POWER_GROUPS = ["プライオ分野", "スプリント分野"];
-    const POWER_MONTHS = [3, 4, 6, 7];
-
-    const EVENT_HINTS = {
-        "除脂肪指数": "食事量と体重の推移を見直し、筋肉量の土台を大きくすることが課題になる",
-        "BSQ": "下半身の筋力は投球の土台になるため、計画的に重量を伸ばしていくこと",
-        "BP": "上半身の押す力を高め、腕の振りに負けない体幹まわりを作ること",
-        "KWテスト": "体幹と股関節まわりの安定性を高めることが課題になる",
-        "ブリッジ": "背中と股関節前面の柔軟性を少しずつ広げていくこと",
-        "90:90": "肩まわりの可動域を広げ、腕をしなやかに振れる状態を作ること",
-        "開脚": "股関節の柔軟性は下半身の力を投球に伝える要になる",
-        "股関節外旋": "股関節の回旋可動域は、踏み込みの安定につながる",
-        "立位前屈": "ハムストリングスの柔軟性を高めることは、怪我の予防にもつながる",
-        "足首": "足首の柔軟性は、地面を捉えて力を伝える基盤になる",
-        "胸郭回旋": "胸郭の回旋が広がると、体の開きを抑えた投げ方がしやすくなる",
-        "広背筋": "広背筋の柔軟性は、腕を高い位置で使えるかどうかに影響する"
+    // 期分け（測定月で判定する月単位の近似）
+    const PHASE_BY_MONTH = {
+        1: "筋肥大期", 2: "筋肥大期", 3: "筋力期", 4: "パワー期",
+        5: "筋肥大期", 6: "筋力期", 7: "パワー期", 8: "筋肥大期",
+        9: "筋肥大期", 10: "筋肥大期", 11: "筋肥大期", 12: "筋肥大期"
     };
+    // 弱点選定の優先度重み（大きいほど優先して指摘する）
+    const GROUP_PRIORITY = {
+        "筋力分野": 0.6, "可動域分野": 0.6, "フィジカル分野": 0.5,
+        "プライオ分野": 0.25, "スプリント分野": 0
+    };
+    const FOUNDATION_ORDER = ["筋力分野", "可動域分野", "フィジカル分野"];
 
-    function isPowerPeriod(month) {
-        return POWER_MONTHS.includes(month);
+    function phaseOfMonth(month) {
+        return PHASE_BY_MONTH[month] || "筋肥大期";
     }
 
-    // 分野ごとの平均点と、その分野で最も点の低い種目を返す（データが無い分野は除く）
+    function groupLabel(groupName) {
+        return groupName.replace('分野', '');
+    }
+
+    // 分野ごとの平均点・種目別スコア・最も点の低い種目を返す（データが無い分野は除く）
     function getGroupScores(playerName, month) {
         const row = allData.find(d => d['氏名'] === playerName && d['測定月'] === month);
         if (!row) return [];
@@ -1724,72 +1726,142 @@
             const avg = scored.reduce((a, b) => a + b.score, 0) / scored.length;
             const minScore = Math.min(...scored.map(x => x.score));
             const weakest = scored.filter(x => x.score === minScore).map(x => x.event);
-            result.push({ group: groupName, score: avg, weakestEvents: weakest });
+            result.push({ group: groupName, score: avg, weakestEvents: weakest, events: scored });
         });
         return result;
     }
 
-    // アドバイス文（段落の配列）を組み立てる。currentMonth は判定用の月（1〜12）
+    // アドバイス文（段落の配列）を組み立てる。時期は測定月で判定し、currentMonth は上書き用
     function buildAdvice(playerName, month, currentMonth) {
-        const nowMonth = currentMonth || (new Date().getMonth() + 1);
-        const inPower = isPowerPeriod(nowMonth);
+        const monthNum = currentMonth || parseInt(String(month).slice(5, 7), 10) || (new Date().getMonth() + 1);
+        const phase = phaseOfMonth(monthNum);
+        const inPower = phase === "パワー期";
+        const row = allData.find(d => d['氏名'] === playerName && d['測定月'] === month);
         const scores = getGroupScores(playerName, month);
-        if (scores.length === 0) {
+        if (!row || scores.length === 0) {
             return [`${month} の記録がまだないため、アドバイスは表示できない。測定後に記録を入力すること。`];
         }
-
-        const sorted = [...scores].sort((a, b) => a.score - b.score);
-        const lowest = sorted[0];
-        const highest = sorted[sorted.length - 1];
+        const byGroup = {};
+        scores.forEach(g => { byGroup[g.group] = g; });
+        const avg = scores.reduce((a, g) => a + g.score, 0) / scores.length;
+        const sortedByScore = [...scores].sort((a, b) => a.score - b.score);
+        const lowest = sortedByScore[0];
+        const highest = sortedByScore[sortedByScore.length - 1];
         const spread = highest.score - lowest.score;
+        const overallLow = avg < 3 && highest.score < 3.5;
 
-        // 弱点候補: 最も低い分野と、同じくらい低い（0.5点差以内）2番目まで
-        let weak = [];
-        if (spread >= 1) {
-            weak = sorted.filter((g, i) => i === 0 || (i === 1 && g.score - lowest.score <= 0.5));
-        }
-
-        const lines = [];
-        if (weak.length === 0 && lowest.score < 3.5) {
-            lines.push(`全体的にまだ伸びしろが大きい。まずは各分野を少しずつ底上げしていくこと。特に「${lowest.group.replace('分野', '')}」から取り組むのがよい。`);
-            if (POWER_GROUPS.includes(lowest.group) && !inPower) {
-                lines.push(`ただし${lowest.group.replace('分野', '')}はパワー期（3〜4月・6〜7月）に伸ばす計画とし、今は筋力・可動域などの土台づくりを優先する。`);
-                return lines;
-            }
-        } else if (weak.length === 0) {
-            lines.push(`分野のバランスはよく取れている。現状を維持しながら、全体を少しずつ底上げしていくこと。`);
-        } else {
-            const weakNames = weak.map(g => `「${g.group.replace('分野', '')}」`).join('と');
-            lines.push(`現在のバランスで弱いのは${weakNames}。ここを改善すると全体のバランスが良くなる。`);
-            // スプリント・プライオは同一趣旨のため、両方が弱点でも1つにまとめる
-            const powerWeak = weak.filter(g => POWER_GROUPS.includes(g.group));
-            let powerLineDone = false;
-            weak.forEach(g => {
-                if (POWER_GROUPS.includes(g.group)) {
-                    if (powerLineDone) return;
-                    powerLineDone = true;
-                    const names = powerWeak.map(x => x.group.replace('分野', '')).join('・');
-                    if (inPower) {
-                        lines.push(`<strong>${names}</strong>は、今がパワー期で伸ばす時期にあたる。跳躍・走行の出力を高める練習を重点的に行うこと。`);
-                    } else {
-                        lines.push(`<strong>${names}</strong>はパワー期（3〜4月・6〜7月）に伸ばす計画とし、今は筋力・可動域などの土台づくりを優先する。`);
-                    }
-                } else {
-                    const eventsText = g.weakestEvents.slice(0, 2).join('・');
-                    const hint = EVENT_HINTS[g.weakestEvents[0]] || '少しずつ積み重ねていくこと';
-                    lines.push(`<strong>${g.group.replace('分野', '')}（${eventsText}）</strong>が課題。${hint}。`);
-                }
+        // 前回測定との比較（推移）
+        const prevMonths = [...new Set(allData
+            .filter(d => d['氏名'] === playerName && d['測定月'] && d['測定月'] < month)
+            .map(d => d['測定月']))].sort();
+        let gain = null, drop = null;
+        if (prevMonths.length > 0) {
+            const prevScores = getGroupScores(playerName, prevMonths[prevMonths.length - 1]);
+            prevScores.forEach(pg => {
+                const cur = byGroup[pg.group];
+                if (!cur) return;
+                const diff = cur.score - pg.score;
+                if (diff >= 0.3 && (!gain || diff > gain.diff)) gain = { group: pg.group, diff };
+                if (diff <= -0.5 && (!drop || diff < drop.diff)) drop = { group: pg.group, diff };
             });
         }
 
-        // スプリント・プライオの時期について、弱点として触れていない場合に一言添える
-        const powerMentioned = weak.some(g => POWER_GROUPS.includes(g.group));
-        if (!powerMentioned) {
-            if (inPower) {
-                lines.push(`現在はパワー期のため、スプリント・プライオも伸ばす時期にあたる。跳躍・走行練習の質を高めること。`);
-            } else {
-                lines.push(`スプリント・プライオはパワー期（3〜4月・6〜7月）に伸ばす計画とし、今は筋力・可動域などの土台づくりを優先する。`);
+        // 弱点選定: 実効スコア（分野スコア − 優先度重み）の低い順に最大2分野
+        const strength = byGroup["筋力分野"], mobility = byGroup["可動域分野"];
+        const wheelGap = (strength && mobility) ? Math.abs(strength.score - mobility.score) : 0;
+        const wheelLower = (strength && mobility)
+            ? (strength.score < mobility.score ? strength : mobility) : null;
+        const eligible = scores.filter(g =>
+            g.score < 4 || g.score <= avg - 1 ||
+            (wheelLower && g.group === wheelLower.group && wheelGap >= 1 && g.score < 4));
+        const effective = g => g.score - (GROUP_PRIORITY[g.group] || 0)
+            + ((!inPower && POWER_GROUPS.includes(g.group)) ? 2 : 0);
+        const foundationRank = g => {
+            const i = FOUNDATION_ORDER.indexOf(g.group);
+            return i === -1 ? 99 : i;
+        };
+        let weak = [...eligible].sort((a, b) =>
+            (effective(a) - effective(b)) || (foundationRank(a) - foundationRank(b)) || (a.score - b.score)
+        ).slice(0, 2);
+        // パワー期以外はスプリント・プライオを今の優先課題にしない（他に弱点がなければ触れる）
+        const weakFoundation = weak.filter(g => !POWER_GROUPS.includes(g.group));
+        const weakPowerOnly = !inPower && weak.length > 0 && weakFoundation.length === 0;
+        if (!inPower && weakFoundation.length > 0) weak = weakFoundation;
+
+        const lines = [];
+
+        // ① ポジティブな一文（向上・相対的な強み・バランス）
+        if (scores.length === 1) {
+            lines.push(`この月は${groupLabel(scores[0].group)}のみの記録のため、全体のバランスは次回の測定で確認すること。`);
+        } else if (gain) {
+            lines.push(`前回と比べて<strong>${groupLabel(gain.group)}</strong>が向上しており、取り組みの成果が出ているため、この流れを継続すること。`);
+        } else if (spread < 0.8 && avg >= 3.5) {
+            lines.push(`分野のバランスはよく取れており、偏りの小さい状態を保ちながら全体を少しずつ底上げしていくこと。`);
+        } else if (spread >= 0.8) {
+            lines.push(`本人の中では<strong>${groupLabel(highest.group)}</strong>が相対的に高く強みになっているため、この水準を維持しながら弱い分野との差を縮めていくこと。`);
+        } else {
+            lines.push(`全体的にまだ伸びしろが大きいが、その中では<strong>${groupLabel(highest.group)}</strong>が相対的に高いため、ここを起点に全体を引き上げていくこと。`);
+        }
+
+        // ② 弱点の指摘（最大2分野）
+        if (weak.length === 0) {
+            lines.push(`現時点で優先して直すべき大きな弱点はなく、土台である筋力・可動域・フィジカルを通年で伸ばし続け、バランスを崩さないことが課題になる。`);
+        } else if (weakPowerOnly) {
+            const names = weak.map(g => groupLabel(g.group)).join('・');
+            lines.push(`相対的に弱いのは<strong>${names}</strong>だが、今の時期の優先課題にはせず、パワー期に伸ばす計画として土台である筋力・可動域・フィジカルを優先する。`);
+        } else {
+            const weakNames = weak.map(g => `「${groupLabel(g.group)}」`).join('と');
+            let weakLine = overallLow
+                ? `全体的に水準が低いため土台から順に取り組み、まず${weakNames}を優先すること（ここが上がらないと他の分野も伸びにくい）`
+                : `優先して取り組むのは${weakNames}で、筋力・フィジカルが土台、可動域と両輪で進めることが前提になる`;
+            // 筋力と可動域の両輪（低い方を他方の水準へ）
+            if (wheelLower && wheelGap >= 1 && weak.some(g => g.group === wheelLower.group)) {
+                const other = wheelLower.group === "筋力分野" ? mobility : strength;
+                weakLine += `。特に<strong>${groupLabel(wheelLower.group)}</strong>が${groupLabel(other.group)}の水準に追いついていないため、両輪のバランスを取ることを意識すること`;
             }
+            lines.push(weakLine + '。');
+
+            // 分野別の具体策（体組成は栄養、筋力はBSQ重視、プライオ優先）
+            const detail = [];
+            weak.forEach(g => {
+                if (g.group === "フィジカル分野") {
+                    detail.push(`<strong>フィジカル</strong>は食事・増量まで踏み込み、朝食必須・3時間おきにタンパク質20g・1日で体重×2gのタンパク質を目安に筋肉量の土台を大きくしていくこと。`);
+                } else if (g.group === "筋力分野") {
+                    const bsq = g.events.find(e => e.event === "BSQ");
+                    if (bsq && bsq.score < 4) {
+                        detail.push(`<strong>筋力</strong>では下半身のBSQを特に重視し、投球の土台として計画的に伸ばしていくこと。`);
+                    } else {
+                        detail.push(`<strong>筋力</strong>は${g.weakestEvents.slice(0, 2).join('・')}を中心に、土台として計画的に伸ばしていくこと。`);
+                    }
+                } else if (g.group === "プライオ分野") {
+                    detail.push(`<strong>プライオ</strong>の弱さはスプリントより優先して扱い、跳躍・出力の向上を重点課題とすること。`);
+                } else if (g.group === "スプリント分野") {
+                    detail.push(`<strong>スプリント</strong>は走行の出力を高める練習を重点的に行い、プライオと合わせて伸ばしていくこと。`);
+                }
+            });
+            if (detail.length > 0) lines.push(detail.join(''));
+        }
+
+        // 推移で落ちている分野への言及（弱点として既に触れた分野は除く）
+        if (drop && (weakPowerOnly || !weak.some(g => g.group === drop.group))) {
+            lines.push(`一方で<strong>${groupLabel(drop.group)}</strong>は前回より落ちているため、測定条件や体調の影響も含め次回までに戻していくこと。`);
+        }
+
+        // ③ 可動域の種目別指摘（×・△は各種目ごとに）
+        const mobilityIssues = (eventGroups["可動域分野"] || [])
+            .filter(ev => row[ev] === "×" || row[ev] === "△")
+            .map(ev => `${ev}（${row[ev]}）`);
+        if (mobilityIssues.length > 0) {
+            lines.push(`可動域では${mobilityIssues.join('・')}が課題であり、筋力と両輪の分野として通年で各種目ごとに改善していくこと。`);
+        }
+
+        // ④ 時期テーマと今やること
+        if (phase === "パワー期") {
+            lines.push(`今はパワー期でスプリント・プライオの向上を目指す時期にあたり、体組成・可動域・筋力を通年で伸ばしながら跳躍・走行の出力を高める練習の質を上げること。`);
+        } else if (phase === "筋力期") {
+            lines.push(`今は筋力期で筋力を中心に土台を固める時期にあたり、体組成・可動域も通年で伸ばし、スプリント・プライオは次のパワー期に伸ばす計画とする。`);
+        } else {
+            lines.push(`今は筋肥大期で体組成・可動域・筋力を通年で伸ばす時期にあたり、スプリント・プライオはパワー期に伸ばす計画として今は土台づくりを優先する。`);
         }
         return lines;
     }
