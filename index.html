@@ -3211,8 +3211,9 @@
                 layout: { padding: { top: 6, right: 92 } },
                 plugins: {
                     legend: { position: 'top', labels: { boxWidth: 10, font: { size: 9 }, color: '#333' } },
-                    annotation: { annotations: Object.fromEntries(printLines.map((l, idx) => ['printLine' + idx, {
+                    annotation: { clip: false, annotations: Object.fromEntries(printLines.map((l, idx) => ['printLine' + idx, {
                         type: 'line',
+                        clip: false,
                         yMin: scoreForLine(l),
                         yMax: scoreForLine(l),
                         borderColor: personalLineColors[l] || 'rgba(255, 85, 85, 0.7)',
