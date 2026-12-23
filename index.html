@@ -621,6 +621,15 @@
         .roster-delete-btn:hover { background: rgba(255,90,90,0.12); }
         .roster-delete-btn:disabled { opacity: 0.4; cursor: wait; }
         .roster-empty { color: var(--text-sub); text-align: center; padding: 18px 0; }
+        .roster-name { flex: 1; min-width: 120px; }
+        .roster-target { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .roster-target label { font-size: 0.82rem; font-weight: 700; color: var(--text-sub); }
+        .roster-target select { padding: 7px 10px; border-radius: 999px; font-weight: 700; font-size: 0.9rem; }
+        .roster-target select:disabled { opacity: 0.5; cursor: wait; }
+        .roster-target-status { font-size: 0.82rem; font-weight: 700; min-width: 5.5em; }
+        .roster-target-status.ok { color: var(--ok); }
+        .roster-target-status.err { color: var(--danger); }
+        .line-toggle-note { font-size: 0.82rem; color: var(--text-sub); font-weight: 700; }
 
         /* 個票印刷（紙用・白背景維持） */
         .print-sheet {
@@ -1149,7 +1158,7 @@
                     <div class="input-section">
                         <h3><span class="head-en">ROSTER</span>登録選手 <span id="admin-count"></span></h3>
                         <ul class="roster-list" id="admin-roster-list"></ul>
-                        <p class="input-note">名簿から削除しても、過去の測定記録は消えません（閲覧・比較にはそのまま残ります）。</p>
+                        <p class="input-note">各選手の目標ラインを設定できます。設定した目標ラインは、個人記録と個票に最初から表示されます（画面のボタンでオン／オフ切替可）。未設定の選手は130キロラインが表示されます。名簿から削除しても、過去の測定記録は消えません（閲覧・比較にはそのまま残ります）。</p>
                     </div>
                 </div>
                 <div class="input-status" id="admin-status"></div>
@@ -1181,12 +1190,13 @@
                     <h3 class="section-title">総合評価（カテゴリ別バランス・6点満点）</h3>
                     <div class="line-toggle-bar" id="personal-line-toggles">
                         <span class="line-toggle-title">目標基準ライン</span>
-                        <button type="button" class="line-toggle-btn on" data-line="150キロライン" aria-pressed="true" onclick="togglePersonalLine(this)">150キロ</button>
-                        <button type="button" class="line-toggle-btn on" data-line="140キロライン" aria-pressed="true" onclick="togglePersonalLine(this)">140キロ</button>
+                        <span class="line-toggle-note" id="personal-target-note"></span>
+                        <button type="button" class="line-toggle-btn" data-line="150キロライン" aria-pressed="false" onclick="togglePersonalLine(this)">150キロ</button>
+                        <button type="button" class="line-toggle-btn" data-line="140キロライン" aria-pressed="false" onclick="togglePersonalLine(this)">140キロ</button>
                         <button type="button" class="line-toggle-btn on" data-line="130キロライン" aria-pressed="true" onclick="togglePersonalLine(this)">130キロ</button>
-                        <button type="button" class="line-toggle-btn on" data-line="125キロライン" aria-pressed="true" onclick="togglePersonalLine(this)">125キロ</button>
-                        <button type="button" class="line-toggle-btn on" data-line="120キロライン" aria-pressed="true" onclick="togglePersonalLine(this)">120キロ</button>
-                        <button type="button" class="line-toggle-btn on" data-line="115キロライン" aria-pressed="true" onclick="togglePersonalLine(this)">115キロ</button>
+                        <button type="button" class="line-toggle-btn" data-line="125キロライン" aria-pressed="false" onclick="togglePersonalLine(this)">125キロ</button>
+                        <button type="button" class="line-toggle-btn" data-line="120キロライン" aria-pressed="false" onclick="togglePersonalLine(this)">120キロ</button>
+                        <button type="button" class="line-toggle-btn" data-line="115キロライン" aria-pressed="false" onclick="togglePersonalLine(this)">115キロ</button>
                     </div>
                     <div class="radar-chart-area"><canvas id="radarChart"></canvas></div>
                 </div>
@@ -1321,6 +1331,16 @@
                         <button class="print-btn" onclick="window.print()">印刷 / PDF保存</button>
                     </div>
                 </div>
+                <div class="line-toggle-bar" id="print-line-toggles" style="margin-top: 12px;">
+                    <span class="line-toggle-title">目標基準ライン</span>
+                    <span class="line-toggle-note" id="print-target-note"></span>
+                    <button type="button" class="line-toggle-btn" data-line="150キロライン" aria-pressed="false" onclick="togglePrintLine(this)">150キロ</button>
+                    <button type="button" class="line-toggle-btn" data-line="140キロライン" aria-pressed="false" onclick="togglePrintLine(this)">140キロ</button>
+                    <button type="button" class="line-toggle-btn on" data-line="130キロライン" aria-pressed="true" onclick="togglePrintLine(this)">130キロ</button>
+                    <button type="button" class="line-toggle-btn" data-line="125キロライン" aria-pressed="false" onclick="togglePrintLine(this)">125キロ</button>
+                    <button type="button" class="line-toggle-btn" data-line="120キロライン" aria-pressed="false" onclick="togglePrintLine(this)">120キロ</button>
+                    <button type="button" class="line-toggle-btn" data-line="115キロライン" aria-pressed="false" onclick="togglePrintLine(this)">115キロ</button>
+                </div>
             </div>
 
             <div id="print-sheet" class="print-sheet">
@@ -1337,6 +1357,7 @@
                         <div class="print-meta">
                             <div>氏名: <span id="print-meta-player">--</span></div>
                             <div>測定月: <span id="print-meta-month">--</span></div>
+                            <div>目標ライン: <span id="print-meta-target">--</span></div>
                         </div>
                     </div>
                     <div class="print-header-rule"></div>
@@ -1555,6 +1576,63 @@
         '115キロライン': '#c2185b'
     };
 
+    // ===== 選手ごとの目標ライン（指導者画面で設定。名簿タブB列が正本） =====
+    const TARGET_LINE_VALUES = [115, 120, 125, 130, 140, 150];
+    const DEFAULT_TARGET_LINE = 130; // 未設定の選手の既定表示
+    let playerTargets = {}; // 選手名 -> 目標ライン（数値）
+    let personalTogglePlayer = null; // 個人記録トグルを初期化済みの選手
+    let printTogglePlayer = null;    // 個票トグルを初期化済みの選手
+
+    function targetLineFor(playerName) {
+        const t = playerTargets[playerName];
+        return TARGET_LINE_VALUES.includes(t) ? t : DEFAULT_TARGET_LINE;
+    }
+    function targetLineName(playerName) {
+        return targetLineFor(playerName) + 'キロライン';
+    }
+    // トグル群を「その選手の目標ラインだけオン」の初期状態にする
+    function applyTargetLineToggles(containerId, noteId, playerName) {
+        const target = targetLineName(playerName);
+        document.querySelectorAll('#' + containerId + ' .line-toggle-btn').forEach(btn => {
+            const on = btn.dataset.line === target;
+            btn.classList.toggle('on', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        const note = document.getElementById(noteId);
+        if (note) {
+            note.textContent = playerTargets[playerName]
+                ? '（' + playerName + ' の目標：' + target + '）'
+                : '（目標未設定のため130キロラインを表示）';
+        }
+    }
+    function applyPersonalTargetLine(playerName) {
+        applyTargetLineToggles('personal-line-toggles', 'personal-target-note', playerName);
+        personalTogglePlayer = playerName;
+    }
+    function applyPrintTargetLine(playerName) {
+        applyTargetLineToggles('print-line-toggles', 'print-target-note', playerName);
+        printTogglePlayer = playerName;
+    }
+    // 名簿（選手名＋目標ライン）をGASから取得して反映する
+    function loadPlayerTargets() {
+        gasJsonp('players', null, (res) => {
+            if (res && res.ok && res.targets && typeof res.targets === 'object') {
+                playerTargets = res.targets;
+                // 表示中の選手に合わせてトグル初期状態を更新する
+                const personalPlayer = document.getElementById('personal-player');
+                if (personalPlayer && personalPlayer.value) {
+                    applyPersonalTargetLine(personalPlayer.value);
+                    if (document.getElementById('view-personal').classList.contains('active')) updatePersonalView();
+                }
+                const printPlayer = document.getElementById('print-player');
+                if (printPlayer && printPlayer.value) {
+                    applyPrintTargetLine(printPlayer.value);
+                    if (document.getElementById('view-print').classList.contains('active')) updatePrintView();
+                }
+            }
+        });
+    }
+
     // 選手に記録がある測定月（昇順）
     function personalMonthsFor(playerName) {
         return [...new Set(allData
@@ -1579,6 +1657,7 @@
 
     function onPersonalPlayerChange() {
         refreshPersonalMonthOptions();
+        applyPersonalTargetLine(document.getElementById('personal-player').value);
         updatePersonalView();
     }
 
@@ -1592,6 +1671,22 @@
     function activePersonalLines() {
         return Array.from(document.querySelectorAll('#personal-line-toggles .line-toggle-btn.on'))
             .map(btn => btn.dataset.line);
+    }
+
+    // 個票の基準線トグル（印刷前画面でオン／オフ）
+    function togglePrintLine(btn) {
+        const on = btn.classList.toggle('on');
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        updatePrintView();
+    }
+    function activePrintLines() {
+        return Array.from(document.querySelectorAll('#print-line-toggles .line-toggle-btn.on'))
+            .map(btn => btn.dataset.line);
+    }
+    // キロライン名 -> 点数（150キロライン=6点 〜 115キロライン=1点）
+    function scoreForLine(lineName) {
+        const v = parseInt(lineName.match(/(\d+)キロライン/)[1]);
+        return { 150: 6, 140: 5, 130: 4, 125: 3, 120: 2, 115: 1 }[v] || 1;
     }
 
     // 推移タブ: 総合評価（カテゴリ別平均点）／各種目の記録
@@ -1699,6 +1794,9 @@
         // まず記録中の氏名で表示し、名簿が取得できて空でなければ名簿を正本にする
         fillPlayers(recordNames);
         gasJsonp('players', null, (res) => {
+            if (res && res.ok && res.targets && typeof res.targets === 'object') {
+                playerTargets = res.targets;
+            }
             if (res && res.ok && Array.isArray(res.players) && res.players.length > 0) {
                 fillPlayers(res.players);
             }
@@ -1843,11 +1941,12 @@
         el.className = 'input-status ' + (cls || '');
     }
 
-    function adminRequest(op, name, onDone) {
-        gasJsonp('admin', { password: adminPassword, op: op, name: name || '' }, (res, err) => {
+    function adminRequest(op, name, onDone, extra) {
+        const payload = Object.assign({ password: adminPassword, op: op, name: name || '' }, extra || {});
+        gasJsonp('admin', payload, (res, err) => {
             if (err || !res) {
                 setAdminStatus('通信に失敗しました。時間をおいて再試行してください。', 'err');
-                onDone(false);
+                onDone(false, null);
                 return;
             }
             if (!res.ok) {
@@ -1857,11 +1956,17 @@
                 } else {
                     setAdminStatus(res.message || 'エラーが発生しました。', 'err');
                 }
-                onDone(false);
+                onDone(false, res);
                 return;
             }
-            renderRoster(res.players || []);
-            onDone(true);
+            if (res.targets && typeof res.targets === 'object') {
+                playerTargets = res.targets;
+                // 次に個人記録・個票を開いたとき新しい目標ラインで初期表示する
+                personalTogglePlayer = null;
+                printTogglePlayer = null;
+            }
+            renderRoster(res.players || [], res.targets || {});
+            onDone(true, res);
         });
     }
 
@@ -1884,7 +1989,8 @@
         });
     }
 
-    function renderRoster(players) {
+    function renderRoster(players, targets) {
+        targets = targets || {};
         document.getElementById('admin-count').textContent = '（' + players.length + '名）';
         const list = document.getElementById('admin-roster-list');
         list.innerHTML = '';
@@ -1898,16 +2004,39 @@
         players.forEach((name, idx) => {
             const li = document.createElement('li');
             const left = document.createElement('span');
+            left.className = 'roster-name';
             const num = document.createElement('span');
             num.className = 'roster-num';
             num.textContent = String(idx + 1).padStart(2, '0');
             left.appendChild(num);
             left.appendChild(document.createTextNode(name));
+
+            // 目標ライン設定（変更したらすぐ保存）
+            const targetWrap = document.createElement('span');
+            targetWrap.className = 'roster-target';
+            const targetLabel = document.createElement('label');
+            targetLabel.textContent = '目標ライン';
+            const targetSelect = document.createElement('select');
+            targetSelect.dataset.player = name;
+            targetSelect.setAttribute('aria-label', name + ' の目標ライン');
+            targetSelect.add(new Option('未設定（130キロ表示）', ''));
+            [150, 140, 130, 125, 120, 115].forEach(v => {
+                targetSelect.add(new Option(v + 'キロライン', String(v)));
+            });
+            targetSelect.value = targets[name] ? String(targets[name]) : '';
+            targetSelect.dataset.prev = targetSelect.value;
+            const targetStatus = document.createElement('span');
+            targetStatus.className = 'roster-target-status';
+            targetStatus.dataset.player = name;
+            targetSelect.onchange = () => adminSetTarget(name, targetSelect, targetStatus);
+            targetWrap.append(targetLabel, targetSelect, targetStatus);
+
             const del = document.createElement('button');
             del.className = 'roster-delete-btn';
             del.textContent = '削除';
             del.onclick = () => adminDeletePlayer(name, del);
             li.appendChild(left);
+            li.appendChild(targetWrap);
             li.appendChild(del);
             list.appendChild(li);
         });
@@ -1926,6 +2055,31 @@
                 setAdminStatus(name + ' を名簿に追加しました。', 'ok');
             }
         });
+    }
+
+    function adminSetTarget(name, select, statusEl) {
+        const value = select.value;
+        const prev = select.dataset.prev || '';
+        select.disabled = true;
+        statusEl.textContent = '保存中…';
+        statusEl.className = 'roster-target-status';
+        adminRequest('setTarget', name, (ok) => {
+            if (ok) {
+                // 名簿は再描画されているので、新しい行の状態表示に結果を出す
+                document.querySelectorAll('.roster-target-status').forEach(el => {
+                    if (el.dataset.player === name) {
+                        el.textContent = value ? '保存しました' : '未設定に戻しました';
+                        el.className = 'roster-target-status ok';
+                    }
+                });
+                setAdminStatus(name + ' の目標ラインを' + (value ? value + 'キロラインに設定しました。' : '未設定に戻しました。'), 'ok');
+            } else {
+                select.disabled = false;
+                select.value = prev;
+                statusEl.textContent = '保存できませんでした';
+                statusEl.className = 'roster-target-status err';
+            }
+        }, { target: value === '' ? '' : Number(value) });
     }
 
     function adminDeletePlayer(name, btn) {
@@ -1970,6 +2124,7 @@
     }
 
     function loadData() {
+        loadPlayerTargets();
         const url = TARGET_CSV_URL.trim();
         const statusMsg = document.getElementById('status-message');
 
@@ -2090,6 +2245,10 @@
         printMonthSelect.innerHTML = '';
         availableMonths.forEach(m => printMonthSelect.add(new Option(m, m)));
         if(latestMonth) printMonthSelect.value = latestMonth;
+
+        // 各選手の目標ラインを初期表示にする
+        if (pPlayer.value) applyPersonalTargetLine(pPlayer.value);
+        if (printPlayerSelect.value) applyPrintTargetLine(printPlayerSelect.value);
     }
 
     function calculateScore(eventName, value) {
@@ -2419,6 +2578,7 @@
         if(allData.length === 0) return;
         
         const player = document.getElementById('personal-player').value;
+        if (player && player !== personalTogglePlayer) applyPersonalTargetLine(player);
         const radarMonth = document.getElementById('personal-month').value;
         const eventName = document.getElementById('personal-event').value;
         const start = document.getElementById('personal-start').value;
@@ -2677,26 +2837,45 @@
         if(allData.length === 0) return;
         
         const player = document.getElementById('print-player').value;
+        if (player && player !== printTogglePlayer) applyPrintTargetLine(player);
         const month = document.getElementById('print-month').value;
+        const printLines = activePrintLines();
+        const printTarget = targetLineFor(player);
         
         document.getElementById('print-meta-player').textContent = player;
         document.getElementById('print-meta-month').textContent = month;
+        document.getElementById('print-meta-target').textContent =
+            targetLineFor(player) + 'キロライン' + (playerTargets[player] ? '' : '（未設定）');
 
         const groups = Object.keys(eventGroups);
         const radarData = groups.map(g => getGroupAvgScore(player, month, g) || 0);
+
+        const printRadarDatasets = [{
+            label: '点数',
+            data: radarData,
+            backgroundColor: 'rgba(13, 27, 51, 0.15)',
+            borderColor: '#0d1b33', pointBackgroundColor: '#0d1b33',
+            pointRadius: 3, borderWidth: 2
+        }];
+        // 各選手の目標ライン（トグルでオンのライン）を基準線として重ねる
+        printLines.forEach(l => {
+            printRadarDatasets.push({
+                label: '【目標】' + l,
+                data: groups.map(() => scoreForLine(l)),
+                backgroundColor: 'transparent',
+                borderColor: personalLineColors[l] || 'rgba(255, 85, 85, 0.7)',
+                borderWidth: 2,
+                borderDash: [4, 4],
+                pointRadius: 0
+            });
+        });
 
         if(printRadarChartInst) printRadarChartInst.destroy();
         printRadarChartInst = new Chart(document.getElementById('printRadarChart').getContext('2d'), {
             type: 'radar',
             data: {
                 labels: groups.map(g => g.replace('分野', '')),
-                datasets: [{
-                    label: '点数',
-                    data: radarData,
-                    backgroundColor: 'rgba(13, 27, 51, 0.15)',
-                    borderColor: '#0d1b33', pointBackgroundColor: '#0d1b33',
-                    pointRadius: 3, borderWidth: 2
-                }]
+                datasets: printRadarDatasets
             },
             options: {
                 responsive: true, maintainAspectRatio: false,
@@ -2708,12 +2887,20 @@
                     }
                 },
                 plugins: {
-                    legend: { display: false },
                     datalabels: {
                         anchor: 'end', align: 'end', offset: 2, clamp: true,
                         color: '#0d1b33', font: { weight: 'bold', size: 9 },
                         backgroundColor: 'rgba(255,255,255,0.75)', borderRadius: 2, padding: 1,
-                        formatter: v => v > 0 ? (Math.round(v*10)/10).toFixed(1) : ''
+                        formatter: (v, ctx) => {
+                            if (ctx.dataset.label.includes('【目標】')) return '';
+                            return v > 0 ? (Math.round(v*10)/10).toFixed(1) : '';
+                        }
+                    },
+                    legend: {
+                        display: printLines.length > 0,
+                        position: 'bottom',
+                        labels: { boxWidth: 10, font: { size: 9 }, color: '#333',
+                            filter: item => item.text.includes('【目標】') }
                     }
                 }
             }
@@ -2760,6 +2947,22 @@
                 layout: { padding: { top: 14, right: 6 } },
                 plugins: {
                     legend: { position: 'top', labels: { boxWidth: 10, font: { size: 9 }, color: '#333' } },
+                    annotation: { annotations: Object.fromEntries(printLines.map((l, idx) => ['printLine' + idx, {
+                        type: 'line',
+                        yMin: scoreForLine(l),
+                        yMax: scoreForLine(l),
+                        borderColor: personalLineColors[l] || 'rgba(255, 85, 85, 0.7)',
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        label: {
+                            display: true,
+                            content: '【目標】' + l,
+                            position: 'end',
+                            backgroundColor: personalLineColors[l] || 'rgba(255, 85, 85, 0.8)',
+                            color: '#ffffff',
+                            font: { size: 9, weight: 'bold' }
+                        }
+                    }])) },
                     datalabels: {
                         // 各ドットの付近に数値を小さく表示（印刷でも読める濃さ）
                         align: 'top', anchor: 'end', offset: 1, clamp: true,
@@ -2803,7 +3006,7 @@
                 colgroup.appendChild(col);
             });
             table.appendChild(colgroup);
-            headerRow.innerHTML = '<th>種目</th><th class="num">今回</th><th class="num">前回</th><th class="num">点数</th><th class="num">基準(130k)</th>';
+            headerRow.innerHTML = '<th>種目</th><th class="num">今回</th><th class="num">前回</th><th class="num">点数</th><th class="num">基準(' + printTarget + 'k)</th>';
             thead.appendChild(headerRow);
             table.appendChild(thead);
 
@@ -2859,7 +3062,7 @@
                     const tdCrit = document.createElement('td');
                     tdCrit.className = 'num';
                     const crit = criteria[ev];
-                    tdCrit.textContent = crit ? crit[130] + (eventUnits[ev] || "") : "-";
+                    tdCrit.textContent = crit ? crit[printTarget] + (eventUnits[ev] || "") : "-";
                     tdCrit.style.color = '#888';
                     tr.appendChild(tdCrit);
 

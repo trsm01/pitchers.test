@@ -5,6 +5,8 @@
 var SPREADSHEET_ID = "17ftU8aJBh_cvGESaqN4E9NaJWKYRLsgJWrF_TyOGg5A";
 var TARGET_SHEET_GID = 915344858;
 var ROSTER_SHEET_NAME = "選手名簿";
+// 目標ライン（キロライン）の候補。名簿タブB列「目標ライン」に保存する
+var TARGET_LINES = [115, 120, 125, 130, 140, 150];
 // 管理画面パスワードのSHA-256ハッシュ（平文はコードに残さない）
 var ADMIN_PASSWORD_SHA256 = "a642f95e8e9cf002f1fdac808380be6c70ff4db0eaa1531e0049affb906e0b61";
 var EVENT_COLUMNS = [
@@ -33,7 +35,7 @@ function doGet(e) {
     if (action === "submit") {
       result = submitRecord_(JSON.parse(e.parameter.data || "{}"));
     } else if (action === "players") {
-      result = { ok: true, players: getRosterNames_() };
+      result = { ok: true, players: getRosterNames_(), targets: getRosterTargets_() };
     } else if (action === "admin") {
       result = adminAction_(JSON.parse(e.parameter.data || "{}"));
     } else {
@@ -158,13 +160,15 @@ function adminAction_(payload) {
   lock.waitLock(30000);
   try {
     var sheet = ensureRosterSheet_();
-    var names = readRosterNames_(sheet);
+    var entries = readRosterEntries_(sheet);
+    var names = entries.map(function (e) { return e.name; });
 
     if (op === "list") {
       if (names.length === 0) {
         names = seedRosterFromRecords_(sheet);
+        entries = readRosterEntries_(sheet);
       }
-      return { ok: true, players: names };
+      return { ok: true, players: names, targets: targetsFromEntries_(entries) };
     }
     if (op === "add") {
       if (!name || name.length > 50) {
@@ -173,18 +177,37 @@ function adminAction_(payload) {
       if (names.indexOf(name) !== -1) {
         return { ok: false, code: "duplicate_name", message: "その選手は既に名簿に登録されています" };
       }
-      sheet.appendRow([name]);
-      names.push(name);
-      return { ok: true, players: names };
+      sheet.appendRow([name, ""]); // 目標ライン（B列）は未設定で追加
+      entries = readRosterEntries_(sheet);
+      return { ok: true, players: names.concat([name]), targets: targetsFromEntries_(entries) };
     }
     if (op === "delete") {
       var idx = names.indexOf(name);
       if (idx === -1) {
         return { ok: false, code: "not_found", message: "その選手は名簿にいません" };
       }
-      sheet.deleteRow(idx + 2); // 1行目は見出し
+      sheet.deleteRow(entries[idx].row); // 目標ラインごと行を削除
       names.splice(idx, 1);
-      return { ok: true, players: names };
+      entries = readRosterEntries_(sheet);
+      return { ok: true, players: names, targets: targetsFromEntries_(entries) };
+    }
+    if (op === "setTarget") {
+      var tidx = names.indexOf(name);
+      if (tidx === -1) {
+        return { ok: false, code: "not_found", message: "その選手は名簿にいません" };
+      }
+      var raw = payload.target;
+      var target = null;
+      if (raw !== undefined && raw !== null && String(raw).trim() !== "") {
+        target = normalizeTargetLine_(raw);
+        if (target === null) {
+          return { ok: false, code: "validation",
+            message: "目標ラインは115・120・125・130・140・150キロラインのいずれか、または未設定にしてください" };
+        }
+      }
+      sheet.getRange(entries[tidx].row, 2).setValue(target === null ? "" : target);
+      entries = readRosterEntries_(sheet);
+      return { ok: true, players: names, targets: targetsFromEntries_(entries) };
     }
     return { ok: false, code: "validation", message: "不明な操作です" };
   } finally {
@@ -202,6 +225,10 @@ function ensureRosterSheet_() {
   if (sheet.getLastRow() === 0) {
     sheet.getRange(1, 1).setValue("氏名");
   }
+  // B列見出し「目標ライン」（空欄のときだけ入れる。既存のB列は壊さない）
+  if (String(sheet.getRange(1, 2).getValue() || "").trim() === "") {
+    sheet.getRange(1, 2).setValue("目標ライン");
+  }
   return sheet;
 }
 
@@ -214,15 +241,47 @@ function getRosterNames_() {
 }
 
 function readRosterNames_(sheet) {
+  return readRosterEntries_(sheet).map(function (e) { return e.name; });
+}
+
+// 名簿の行一覧（氏名・目標ライン・シート上の行番号）。B列が空欄・不正値なら目標ライン未設定
+function readRosterEntries_(sheet) {
   var lastRow = sheet.getLastRow();
   if (lastRow < 2) return [];
-  var values = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
-  var names = [];
-  values.forEach(function (row) {
+  var values = sheet.getRange(2, 1, lastRow - 1, 2).getValues();
+  var entries = [];
+  values.forEach(function (row, i) {
     var name = String(row[0] || "").trim();
-    if (name) names.push(name);
+    if (name) {
+      entries.push({ name: name, target: normalizeTargetLine_(row[1]), row: i + 2 });
+    }
   });
-  return names;
+  return entries;
+}
+
+// 目標ライン値の正規化（115/120/125/130/140/150 の数値だけ有効。それ以外・空欄は null）
+function normalizeTargetLine_(value) {
+  if (value === undefined || value === null || String(value).trim() === "") return null;
+  var m = String(value).trim().match(/^(\d+)(?:キロライン|キロ|k)?$/i);
+  if (!m) return null;
+  var num = parseInt(m[1], 10);
+  return TARGET_LINES.indexOf(num) !== -1 ? num : null;
+}
+
+function targetsFromEntries_(entries) {
+  var targets = {};
+  entries.forEach(function (e) {
+    if (e.target !== null) targets[e.name] = e.target;
+  });
+  return targets;
+}
+
+// 選手名→目標ラインの対応（タブが無い・空なら空オブジェクト。タブは作らない）
+function getRosterTargets_() {
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var sheet = ss.getSheetByName(ROSTER_SHEET_NAME);
+  if (!sheet) return {};
+  return targetsFromEntries_(readRosterEntries_(sheet));
 }
 
 // 名簿が空のとき、既存記録の氏名から初期投入する
