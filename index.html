@@ -414,6 +414,62 @@
         .checkbox-label.selected { background: var(--accent); color: var(--accent-dark); border-color: var(--accent); font-weight: 900; }
         .checkbox-label.line-selected { background: #ff5a5a; color: #fff; border-color: #ff5a5a; font-weight: 900; }
 
+        /* 個人記録：選手名と測定月を横並びで選択 */
+        .personal-select-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+            gap: 12px;
+            width: 100%;
+            min-width: 0;
+            align-items: end;
+        }
+        .personal-select-row .control-item { min-width: 0; }
+        .personal-select-row select { min-width: 0; max-width: 100%; }
+
+        /* 個人記録：チャートボックス内の基準線トグル */
+        .line-toggle-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .line-toggle-bar .line-toggle-title {
+            font-size: 0.82rem;
+            color: var(--text-sub);
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            margin-right: 2px;
+        }
+        .line-toggle-btn {
+            appearance: none;
+            cursor: pointer;
+            font: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 7px 13px;
+            border-radius: 999px;
+            background: #0d1b33;
+            color: var(--text-sub);
+            border: 1.5px dashed var(--line);
+            opacity: 0.55;
+            transition: all 0.15s;
+            user-select: none;
+        }
+        .line-toggle-btn:hover { opacity: 0.85; }
+        .line-toggle-btn.on {
+            opacity: 1;
+            color: #0a1428;
+            border-style: solid;
+            font-weight: 900;
+        }
+        .line-toggle-btn[data-line="150キロライン"].on { background: #ff5a5a; border-color: #ff5a5a; }
+        .line-toggle-btn[data-line="140キロライン"].on { background: #ff9f43; border-color: #ff9f43; }
+        .line-toggle-btn[data-line="130キロライン"].on { background: #ffd32a; border-color: #ffd32a; }
+        .line-toggle-btn[data-line="125キロライン"].on { background: #38bdf8; border-color: #38bdf8; }
+        .line-toggle-btn[data-line="120キロライン"].on { background: #a78bfa; border-color: #a78bfa; }
+        .line-toggle-btn[data-line="115キロライン"].on { background: #f472b6; border-color: #f472b6; }
+
         /* 基準表 */
         .criteria-table-wrapper {
             overflow-x: auto;
@@ -453,6 +509,11 @@
             white-space: nowrap;
         }
         .criteria-table tr:hover td { background: rgba(200,243,29,0.06); }
+        .criteria-table tr.criteria-group-row td {
+            background: rgba(200,243,29,0.12); color: var(--accent);
+            font-weight: bold; text-align: left; letter-spacing: 0.08em;
+        }
+        .criteria-table tr.criteria-group-row:hover td { background: rgba(200,243,29,0.12); }
         .criteria-table tr:hover td:first-child { background: #122442; }
 
         /* 入力フォーム */
@@ -592,7 +653,7 @@
         .print-table-section { margin-bottom: 16px; }
         .print-table-section h4, .print-advice-section h4 { margin: 0 0 8px; font-size: 0.95rem; border-bottom: 1px dashed #d7e0ee; padding-bottom: 5px; color: #222; }
         .print-tables-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-        .print-records-table { width: 100%; max-width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 0.82rem; color: #222; }
+        .print-records-table { width: 100%; max-width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 0.78rem; color: #222; }
         .print-records-table th, .print-records-table td { border: 1px solid #ddd; padding: 5px 4px; text-align: center; white-space: normal; overflow-wrap: anywhere; }
         .print-records-table th { background-color: #0d1b33; color: #fff; font-weight: bold; }
         .print-advice-section { border: 1px solid #d7e0ee; border-left: 5px solid #0d1b33; border-radius: 8px; padding: 14px 16px; background-color: #fafcfe; }
@@ -658,7 +719,7 @@
             .print-table-section { margin-bottom: 12px; }
             .print-table-section h4 { font-size: 0.85rem; margin-bottom: 6px; }
             .print-tables-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
-            .print-records-table { font-size: 0.62rem; line-height: 1.3; }
+            .print-records-table { font-size: 0.58rem; line-height: 1.3; }
             .print-records-table th, .print-records-table td {
                 padding: 3px 1px;
                 white-space: normal;
@@ -674,6 +735,10 @@
             .print-controls-row select { font-size: 1rem; padding: 12px 8px; }
             .print-controls-row .highlight select { font-size: 1.05rem; }
             .control-item { min-width: 0; }
+            .personal-select-row { gap: 10px; }
+            .personal-select-row select { font-size: 1rem; padding: 12px 8px; }
+            .personal-select-row .highlight select { font-size: 1.05rem; }
+            .line-toggle-btn { font-size: 0.82rem; padding: 6px 10px; }
             .period-row { gap: 8px; }
             .period-item input[type="month"] { padding: 11px 6px; font-size: 0.95rem; }
         }
@@ -682,7 +747,7 @@
             .brand h1 { font-size: 0.98rem; }
             .brand h1 span { font-size: 0.78rem; }
             .canvas-holder { height: 165px; }
-            .print-records-table { font-size: 0.56rem; }
+            .print-records-table { font-size: 0.52rem; }
             .print-chart-box h4 { font-size: 0.66rem; }
         }
 
@@ -730,9 +795,9 @@
             .print-table-section { margin-bottom: 4mm; }
             .print-table-section h4 { font-size: 10.5pt; margin-bottom: 2mm; padding-bottom: 1.5mm; }
             .print-tables-grid { grid-template-columns: 1fr 1fr !important; gap: 4mm; }
-            .print-records-table { font-size: 9pt; line-height: 1.25; table-layout: auto; }
+            .print-records-table { font-size: 8.5pt; line-height: 1.25; table-layout: fixed; }
             .print-records-table th, .print-records-table td { white-space: nowrap; overflow-wrap: normal; }
-            .print-records-table th, .print-records-table td { padding: 1.3mm 1mm; }
+            .print-records-table th, .print-records-table td { padding: 1.1mm 0.7mm; overflow-wrap: anywhere; }
             .print-advice-section { padding: 3.5mm 4mm; }
             .print-advice-section h4 { font-size: 10.5pt; margin-bottom: 1.5mm; }
             .print-advice-body { font-size: 10pt; line-height: 1.6; }
@@ -857,31 +922,34 @@
         <div id="view-personal" class="view">
             <div class="page-head"><div class="head-en">PERSONAL DATA</div><h2>個人記録の確認</h2></div>
             <div class="controls">
-                <div class="control-row" style="align-items: center;">
-                    <div class="control-item highlight" style="flex: none; min-width: 250px;">
+                <div class="personal-select-row">
+                    <div class="control-item highlight">
                         <label>選手を選択</label>
-                        <select id="personal-player" onchange="updatePersonalView()"></select>
+                        <select id="personal-player" onchange="onPersonalPlayerChange()"></select>
                     </div>
-                </div>
-                <div class="checkbox-container" >
-                    <div class="checkbox-section" style="flex: none; width: 100%;">
-                        <h3 style="margin-bottom: 8px;">目標基準ラインと比較（複数選択可）</h3>
-                        <div id="personal-line-cb" class="checkbox-list"></div>
+                    <div class="control-item">
+                        <label>測定月</label>
+                        <select id="personal-month" onchange="updatePersonalView()"></select>
                     </div>
                 </div>
             </div>
 
             <div class="advice-box">
                 <h3><span class="head-en">COACH ADVICE</span>アドバイス</h3>
-                <div id="advice-body" class="advice-body">選手と基準月を選ぶと、ここにアドバイスが表示されます。</div>
+                <div id="advice-body" class="advice-body">選手と測定月を選ぶと、ここにアドバイスが表示されます。</div>
             </div>
 
             <div class="chart-layout">
                 <div class="chart-wrapper radar-container">
                     <h3 class="section-title">分野別バランス分析（6点満点）</h3>
-                    <div style="margin-bottom: 10px; text-align: center;">
-                        <label style="display:inline-block; margin-right:10px;">基準月:</label>
-                        <select id="personal-radar-month" onchange="updatePersonalView()" style="width:auto; padding:5px;"></select>
+                    <div class="line-toggle-bar" id="personal-line-toggles">
+                        <span class="line-toggle-title">目標基準ライン</span>
+                        <button type="button" class="line-toggle-btn on" data-line="150キロライン" aria-pressed="true" onclick="togglePersonalLine(this)">150キロ</button>
+                        <button type="button" class="line-toggle-btn on" data-line="140キロライン" aria-pressed="true" onclick="togglePersonalLine(this)">140キロ</button>
+                        <button type="button" class="line-toggle-btn on" data-line="130キロライン" aria-pressed="true" onclick="togglePersonalLine(this)">130キロ</button>
+                        <button type="button" class="line-toggle-btn on" data-line="125キロライン" aria-pressed="true" onclick="togglePersonalLine(this)">125キロ</button>
+                        <button type="button" class="line-toggle-btn on" data-line="120キロライン" aria-pressed="true" onclick="togglePersonalLine(this)">120キロ</button>
+                        <button type="button" class="line-toggle-btn on" data-line="115キロライン" aria-pressed="true" onclick="togglePersonalLine(this)">115キロ</button>
                     </div>
                     <div class="radar-chart-area"><canvas id="radarChart"></canvas></div>
                 </div>
@@ -964,24 +1032,30 @@
                         </tr>
                     </thead>
                     <tbody>
+                        <tr class="criteria-group-row"><td colspan="7">フィジカル分野</td></tr>
                         <tr><td>除脂肪指数</td><td>&gt;22</td><td>21</td><td>20</td><td>19</td><td>18</td><td>18&gt;</td></tr>
+                        <tr class="criteria-group-row"><td colspan="7">プライオ分野</td></tr>
                         <tr><td>垂直跳び</td><td>&gt;75cm</td><td>65cm</td><td>60cm</td><td>55cm</td><td>45cm</td><td>45cm&gt;</td></tr>
                         <tr><td>三段跳び</td><td>&gt;8.5m</td><td>8.0m</td><td>7.5m</td><td>7.0m</td><td>6.8m</td><td>6.5m&gt;</td></tr>
                         <tr><td>5kgMB</td><td>&gt;15m</td><td>13m</td><td>11m</td><td>9m</td><td>7m</td><td>5m&gt;</td></tr>
                         <tr><td>DL 速度</td><td>&gt;2.0m/秒</td><td>1.8m/秒</td><td>1.6m/秒</td><td>1.4m/秒</td><td>1.2m/秒</td><td>1.0m/秒&gt;</td></tr>
+                        <tr class="criteria-group-row"><td colspan="7">筋力分野</td></tr>
                         <tr><td>BSQ</td><td>&gt;200kg</td><td>185kg</td><td>160kg</td><td>140kg</td><td>120kg</td><td>110kg&gt;</td></tr>
                         <tr><td>BP</td><td>&gt;110kg</td><td>100kg</td><td>85kg</td><td>75kg</td><td>65kg</td><td>55kg&gt;</td></tr>
                         <tr><td>KWテスト</td><td>支持なし可能</td><td>支持なし可能</td><td>支持あり可能</td><td>支持あり可能</td><td>支持あり不可</td><td>支持あり困難</td></tr>
+                        <tr class="criteria-group-row"><td colspan="7">スプリント分野</td></tr>
                         <tr><td>10m</td><td>&lt;1.65秒</td><td>1.75秒</td><td>1.8秒</td><td>1.85秒</td><td>1.9秒</td><td>2.0秒&lt;</td></tr>
                         <tr><td>30m</td><td>&lt;3.8秒</td><td>4.0秒</td><td>4.1秒</td><td>4.2秒</td><td>4.3秒</td><td>4.4秒&lt;</td></tr>
+                        <tr class="criteria-group-row"><td colspan="7">上半身可動域分野</td></tr>
                         <tr><td>ブリッジ</td><td>◎</td><td>〇</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
+                        <tr><td>胸郭回旋</td><td>◎</td><td>〇</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
+                        <tr><td>広背筋</td><td>◎</td><td>◎</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
+                        <tr class="criteria-group-row"><td colspan="7">下半身可動域分野</td></tr>
                         <tr><td>90:90</td><td>◎</td><td>〇</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
                         <tr><td>開脚</td><td>◎</td><td>〇</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
                         <tr><td>股関節外旋</td><td>◎</td><td>〇</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
                         <tr><td>立位前屈</td><td>◎</td><td>◎</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
                         <tr><td>足首</td><td>◎</td><td>〇</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
-                        <tr><td>胸郭回旋</td><td>◎</td><td>〇</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
-                        <tr><td>広背筋</td><td>◎</td><td>◎</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -1031,7 +1105,7 @@
                 </div>
 
                 <div class="print-table-section">
-                    <h4>今回の記録</h4>
+                    <h4 id="print-table-title">今回の記録</h4>
                     <div id="print-table-container" class="print-tables-grid">
                     </div>
                 </div>
@@ -1089,10 +1163,60 @@
         "プライオ分野": ["垂直跳び", "三段跳び", "5kgMB", "DL 速度"],
         "筋力分野": ["BSQ", "BP", "KWテスト"],
         "スプリント分野": ["10m", "30m"],
-        "可動域分野": ["ブリッジ", "90:90", "開脚", "股関節外旋", "立位前屈", "足首", "胸郭回旋", "広背筋"]
+        "上半身可動域分野": ["ブリッジ", "胸郭回旋", "広背筋"],
+        "下半身可動域分野": ["90:90", "開脚", "股関節外旋", "立位前屈", "足首"]
     };
 
     const palette = ['#c8f31d', '#38bdf8', '#fb923c', '#f472b6', '#a78bfa', '#34d399', '#facc15'];
+
+    // 個人記録の目標基準ライン（球速ラインごとの色。トグルボタンの色と対応）
+    const personalLineColors = {
+        '150キロライン': '#ff5a5a',
+        '140キロライン': '#ff9f43',
+        '130キロライン': '#ffd32a',
+        '125キロライン': '#38bdf8',
+        '120キロライン': '#a78bfa',
+        '115キロライン': '#f472b6'
+    };
+
+    // 選手に記録がある測定月（昇順）
+    function personalMonthsFor(playerName) {
+        return [...new Set(allData
+            .filter(row => row['氏名'] === playerName)
+            .map(row => row['測定月'])
+            .filter(m => m))].sort();
+    }
+
+    // 測定月の選択肢を選手に合わせて更新し、最新月を初期値にする
+    function refreshPersonalMonthOptions() {
+        const player = document.getElementById('personal-player').value;
+        const monthSelect = document.getElementById('personal-month');
+        const months = personalMonthsFor(player);
+        monthSelect.innerHTML = '';
+        if (months.length === 0) {
+            monthSelect.add(new Option('記録なし', ''));
+            return;
+        }
+        months.forEach(m => monthSelect.add(new Option(m, m)));
+        monthSelect.value = months[months.length - 1];
+    }
+
+    function onPersonalPlayerChange() {
+        refreshPersonalMonthOptions();
+        updatePersonalView();
+    }
+
+    // 基準線トグル：ボタンのオン／オフを切り替えて再描画
+    function togglePersonalLine(btn) {
+        const on = btn.classList.toggle('on');
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        updatePersonalView();
+    }
+
+    function activePersonalLines() {
+        return Array.from(document.querySelectorAll('#personal-line-toggles .line-toggle-btn.on'))
+            .map(btn => btn.dataset.line);
+    }
 
     let allData = [];
     let availableMonths = [];
@@ -1195,7 +1319,7 @@
             const section = document.createElement('div');
             section.className = 'input-section';
             const h = document.createElement('h3');
-            const groupEn = { 'フィジカル分野': 'PHYSICAL', 'プライオ分野': 'PLYOMETRICS', '筋力分野': 'STRENGTH', 'スプリント分野': 'SPRINT', '可動域分野': 'MOBILITY' }[groupName] || '';
+            const groupEn = { 'フィジカル分野': 'PHYSICAL', 'プライオ分野': 'PLYOMETRICS', '筋力分野': 'STRENGTH', 'スプリント分野': 'SPRINT', '上半身可動域分野': 'UPPER MOBILITY', '下半身可動域分野': 'LOWER MOBILITY' }[groupName] || '';
             h.innerHTML = '<span class="head-en">' + groupEn + '</span>' + groupName;
             section.appendChild(h);
             const grid = document.createElement('div');
@@ -1509,10 +1633,7 @@
         pPlayer.innerHTML = '';
         playerNames.forEach(name => pPlayer.add(new Option(name, name)));
 
-        const pRadarMonth = document.getElementById('personal-radar-month');
-        pRadarMonth.innerHTML = '';
-        availableMonths.forEach(m => pRadarMonth.add(new Option(m, m)));
-        if(latestMonth) pRadarMonth.value = latestMonth;
+        refreshPersonalMonthOptions();
 
         const pEvent = document.getElementById('personal-event');
         pEvent.innerHTML = '';
@@ -1525,18 +1646,6 @@
 
         document.getElementById('personal-start').value = defaultStart;
         document.getElementById('personal-end').value = defaultEnd;
-
-        const plCbContainer = document.getElementById('personal-line-cb');
-        plCbContainer.innerHTML = '';
-        ["150キロ", "140キロ", "130キロ", "125キロ", "120キロ", "115キロ"].forEach(line => {
-            const lbl = document.createElement('label');
-            lbl.className = 'checkbox-label';
-            const cb = document.createElement('input');
-            cb.type = 'checkbox'; cb.value = line + "ライン";
-            cb.onchange = (e) => { lbl.classList.toggle('line-selected', e.target.checked); updatePersonalView(); };
-            lbl.append(cb, line);
-            plCbContainer.appendChild(lbl);
-        });
 
         const cEvent = document.getElementById('compare-event');
         cEvent.innerHTML = '';
@@ -1670,6 +1779,8 @@
     }
 
     function generateMonthRange(start, end) {
+        // 推移は常に古い順（昇順）: 開始月が終了月より後なら入れ替える
+        if (start > end) { const tmp = start; start = end; end = tmp; }
         const startD = new Date(start + '-01'), endD = new Date(end + '-01'), labels = [];
         let current = new Date(startD);
         while (current <= endD) {
@@ -1698,10 +1809,11 @@
     };
     // 弱点選定の優先度重み（大きいほど優先して指摘する）
     const GROUP_PRIORITY = {
-        "筋力分野": 0.6, "可動域分野": 0.6, "フィジカル分野": 0.5,
+        "筋力分野": 0.6, "上半身可動域分野": 0.6, "下半身可動域分野": 0.6, "フィジカル分野": 0.5,
         "プライオ分野": 0.25, "スプリント分野": 0
     };
-    const FOUNDATION_ORDER = ["筋力分野", "可動域分野", "フィジカル分野"];
+    const FOUNDATION_ORDER = ["筋力分野", "上半身可動域分野", "下半身可動域分野", "フィジカル分野"];
+    const MOBILITY_GROUPS = ["上半身可動域分野", "下半身可動域分野"];
 
     function phaseOfMonth(month) {
         return PHASE_BY_MONTH[month] || "筋肥大期";
@@ -1767,13 +1879,21 @@
         }
 
         // 弱点選定: 実効スコア（分野スコア − 優先度重み）の低い順に最大2分野
-        const strength = byGroup["筋力分野"], mobility = byGroup["可動域分野"];
-        const wheelGap = (strength && mobility) ? Math.abs(strength.score - mobility.score) : 0;
-        const wheelLower = (strength && mobility)
-            ? (strength.score < mobility.score ? strength : mobility) : null;
+        // 両輪判定は筋力と上半身可動域・下半身可動域それぞれで行う
+        const strength = byGroup["筋力分野"];
+        const wheelPairs = [];
+        MOBILITY_GROUPS.forEach(mg => {
+            const mobility = byGroup[mg];
+            if (!strength || !mobility) return;
+            const gap = Math.abs(strength.score - mobility.score);
+            if (gap < 1) return;
+            const lower = strength.score < mobility.score ? strength : mobility;
+            const higher = lower === strength ? mobility : strength;
+            if (lower.score < 4) wheelPairs.push({ lower, higher, gap });
+        });
+        const wheelLowerGroups = new Set(wheelPairs.map(w => w.lower.group));
         const eligible = scores.filter(g =>
-            g.score < 4 || g.score <= avg - 1 ||
-            (wheelLower && g.group === wheelLower.group && wheelGap >= 1 && g.score < 4));
+            g.score < 4 || g.score <= avg - 1 || wheelLowerGroups.has(g.group));
         const effective = g => g.score - (GROUP_PRIORITY[g.group] || 0)
             + ((!inPower && POWER_GROUPS.includes(g.group)) ? 2 : 0);
         const foundationRank = g => {
@@ -1814,10 +1934,17 @@
             let weakLine = overallLow
                 ? `全体的に水準が低いため土台から順に取り組み、まず${weakNames}を優先すること（ここが上がらないと他の分野も伸びにくい）`
                 : `優先して取り組むのは${weakNames}で、筋力・フィジカルが土台、可動域と両輪で進めることが前提になる`;
-            // 筋力と可動域の両輪（低い方を他方の水準へ）
-            if (wheelLower && wheelGap >= 1 && weak.some(g => g.group === wheelLower.group)) {
-                const other = wheelLower.group === "筋力分野" ? mobility : strength;
-                weakLine += `。特に<strong>${groupLabel(wheelLower.group)}</strong>が${groupLabel(other.group)}の水準に追いついていないため、両輪のバランスを取ることを意識すること`;
+            // 筋力と可動域（上半身・下半身）の両輪（低い方を他方の水準へ）
+            const wheelNotes = [];
+            const notedLower = new Set();
+            wheelPairs.forEach(w => {
+                if (!weak.some(g => g.group === w.lower.group)) return;
+                if (notedLower.has(w.lower.group)) return;
+                notedLower.add(w.lower.group);
+                wheelNotes.push(`<strong>${groupLabel(w.lower.group)}</strong>が${groupLabel(w.higher.group)}の水準に追いついていない`);
+            });
+            if (wheelNotes.length > 0) {
+                weakLine += `。特に${wheelNotes.join('、')}ため、両輪のバランスを取ることを意識すること`;
             }
             lines.push(weakLine + '。');
 
@@ -1825,7 +1952,7 @@
             const detail = [];
             weak.forEach(g => {
                 if (g.group === "フィジカル分野") {
-                    detail.push(`<strong>フィジカル</strong>は食事・増量まで踏み込み、朝食必須・3時間おきにタンパク質20g・1日で体重×2gのタンパク質を目安に筋肉量の土台を大きくしていくこと。`);
+                    detail.push(`<strong>フィジカル</strong>は食事・増量まで踏み込み、朝食必須・3時間おきにタンパク質20g・1日で体重×2gのタンパク質を目安に筋肉量の土台を大きくしていくこと。体組成は時間を割けば絶対に改善するので、食事に時間を割いて継続すること。`);
                 } else if (g.group === "筋力分野") {
                     const bsq = g.events.find(e => e.event === "BSQ");
                     if (bsq && bsq.score < 4) {
@@ -1847,12 +1974,36 @@
             lines.push(`一方で<strong>${groupLabel(drop.group)}</strong>は前回より落ちているため、測定条件や体調の影響も含め次回までに戻していくこと。`);
         }
 
-        // ③ 可動域の種目別指摘（×・△は各種目ごとに）
-        const mobilityIssues = (eventGroups["可動域分野"] || [])
-            .filter(ev => row[ev] === "×" || row[ev] === "△")
-            .map(ev => `${ev}（${row[ev]}）`);
-        if (mobilityIssues.length > 0) {
-            lines.push(`可動域では${mobilityIssues.join('・')}が課題であり、筋力と両輪の分野として通年で各種目ごとに改善していくこと。`);
+        // ③ 可動域の種目別指摘（×・△は各種目ごとに、上半身/下半身に分けて）
+        // 上下のバランスが悪い場合は明示し、上半身は胸郭メニュー、下半身は股関節メニューを指摘する
+        const MOBILITY_MENU = { "上半身可動域分野": "胸郭メニュー", "下半身可動域分野": "股関節メニュー" };
+        const mobilityParts = [];
+        const badMobility = [];
+        MOBILITY_GROUPS.forEach(mg => {
+            const issues = (eventGroups[mg] || [])
+                .filter(ev => row[ev] === "×" || row[ev] === "△")
+                .map(ev => `${ev}（${row[ev]}）`);
+            if (issues.length > 0) mobilityParts.push(`${groupLabel(mg)}では${issues.join('・')}`);
+            const g = byGroup[mg];
+            if (issues.length > 0 || (g && g.score < 4)) badMobility.push(mg);
+        });
+        if (badMobility.length > 0) {
+            let mobilityLine = mobilityParts.length > 0
+                ? `${mobilityParts.join('、')}が課題であり、筋力と両輪の分野として通年で各種目ごとに改善していくこと。`
+                : `${badMobility.map(mg => groupLabel(mg)).join('・')}が課題であり、筋力と両輪の分野として通年で改善していくこと。`;
+            // 上半身と下半身のバランス（差が大きく、低い方が水準未満の場合）
+            const upper = byGroup["上半身可動域分野"];
+            const lowerBody = byGroup["下半身可動域分野"];
+            if (upper && lowerBody
+                && Math.abs(upper.score - lowerBody.score) >= 1
+                && Math.min(upper.score, lowerBody.score) < 4) {
+                const lagging = upper.score < lowerBody.score ? "上半身" : "下半身";
+                mobilityLine += `上半身と下半身の可動域のバランスが悪く、<strong>${lagging}</strong>が遅れている。`;
+            }
+            const menus = badMobility.map(mg =>
+                `${groupLabel(mg).replace('可動域', '')}は<strong>${MOBILITY_MENU[mg]}</strong>`);
+            mobilityLine += `${menus.join('、')}を重点的に行うこと。柔軟は時間を割けば絶対に改善するので、毎日時間を確保して取り組むこと。`;
+            lines.push(mobilityLine);
         }
 
         // ④ 時期テーマと今やること
@@ -1877,11 +2028,11 @@
         if(allData.length === 0) return;
         
         const player = document.getElementById('personal-player').value;
-        const radarMonth = document.getElementById('personal-radar-month').value;
+        const radarMonth = document.getElementById('personal-month').value;
         const eventName = document.getElementById('personal-event').value;
         const start = document.getElementById('personal-start').value;
         const end = document.getElementById('personal-end').value;
-        const lines = Array.from(document.querySelectorAll('#personal-line-cb input:checked')).map(cb => cb.value);
+        const lines = activePersonalLines();
 
         renderAdvice(player, radarMonth);
 
@@ -1907,7 +2058,7 @@
                 label: `【目標】${l}`,
                 data: groups.map(() => s),
                 backgroundColor: 'transparent',
-                borderColor: 'rgba(255, 85, 85, 0.7)',
+                borderColor: personalLineColors[l] || 'rgba(255, 85, 85, 0.7)',
                 borderWidth: 2,
                 borderDash: [4,4],
                 pointRadius: 0
@@ -1917,7 +2068,7 @@
         if(radarChartInst) radarChartInst.destroy();
         radarChartInst = new Chart(document.getElementById('radarChart').getContext('2d'), {
             type: 'radar',
-            data: { labels: groups, datasets: radarDatasets },
+            data: { labels: groups.map(g => g.replace('分野', '')), datasets: radarDatasets },
             options: {
                 responsive: true, maintainAspectRatio: false,
                 scales: {
@@ -1930,11 +2081,12 @@
                 plugins: {
                     legend: { position: 'bottom' },
                     datalabels: {
+                        anchor: 'end', align: 'end', offset: 2, clamp: true,
                         color: function(context) { return context.dataset.label.includes('【目標】') ? '#93a7c9' : '#c8f31d'; },
-                        font: { weight: 'bold' },
+                        font: { weight: 'bold', size: 10 },
                         formatter: (v, ctx) => {
                             if (ctx.dataset.label.includes('【目標】')) return '';
-                            return v > 0 ? (Math.round(v*10)/10) : '';
+                            return v > 0 ? (Math.round(v*10)/10).toFixed(1) : '';
                         }
                     }
                 }
@@ -1967,15 +2119,16 @@
                     type: 'line',
                     yMin: yVal,
                     yMax: yVal,
-                    borderColor: 'rgba(255, 85, 85, 0.7)',
+                    borderColor: personalLineColors[l] || 'rgba(255, 85, 85, 0.7)',
                     borderWidth: 2,
                     borderDash: [5, 5],
                     label: {
                         display: true,
                         content: `【目標】${l}`,
                         position: 'end',
-                        backgroundColor: 'rgba(255, 85, 85, 0.8)',
-                        font: { size: 10 }
+                        backgroundColor: personalLineColors[l] || 'rgba(255, 85, 85, 0.8)',
+                        color: '#0a1428',
+                        font: { size: 10, weight: 'bold' }
                     }
                 };
             }
@@ -1992,8 +2145,8 @@
                     legend: { position: 'top' },
                     annotation: { annotations: lineAnnotations },
                     datalabels: {
-                        align: 'top', anchor: 'end',
-                        color: '#c8f31d', font: { weight: 'bold', size: 12 },
+                        align: 'top', anchor: 'end', offset: 1, clamp: true,
+                        color: '#c8f31d', font: { weight: 'bold', size: 10 },
                         formatter: v => v !== null ? v + unit : ''
                     }
                 },
@@ -2083,9 +2236,9 @@
                     legend: { position: 'top', labels: { font: { size: 14 } } },
                     annotation: { annotations: lineAnnotations },
                     datalabels: {
-                        align: 'top', anchor: 'end',
+                        align: 'top', anchor: 'end', offset: 1, clamp: true,
                         color: function(context) { return context.dataset.borderColor; },
-                        font: { weight: 'bold', size: 12 },
+                        font: { weight: 'bold', size: 10 },
                         formatter: v => {
                             if (v === null) return '';
                             return (typeof v === 'number' ? (Math.round(v*100)/100) : v) + unit;
@@ -2122,7 +2275,7 @@
         printRadarChartInst = new Chart(document.getElementById('printRadarChart').getContext('2d'), {
             type: 'radar',
             data: {
-                labels: groups,
+                labels: groups.map(g => g.replace('分野', '')),
                 datasets: [{
                     label: '点数',
                     data: radarData,
@@ -2137,26 +2290,30 @@
                     r: {
                         min: 0, max: 6, ticks: { stepSize: 1, display: false }, 
                         grid: { color: '#d7e0ee' }, angleLines: { color: '#d7e0ee' },
-                        pointLabels: { font: { size: 10, weight: 'bold' }, color: '#333' }
+                        pointLabels: { font: { size: 9, weight: 'bold' }, color: '#333' }
                     }
                 },
                 plugins: {
                     legend: { display: false },
                     datalabels: {
-                        color: '#0d1b33', font: { weight: 'bold', size: 10 },
-                        formatter: v => v > 0 ? (Math.round(v*10)/10) : ''
+                        anchor: 'end', align: 'end', offset: 2, clamp: true,
+                        color: '#0d1b33', font: { weight: 'bold', size: 9 },
+                        backgroundColor: 'rgba(255,255,255,0.75)', borderRadius: 2, padding: 1,
+                        formatter: v => v > 0 ? (Math.round(v*10)/10).toFixed(1) : ''
                     }
                 }
             }
         });
 
-        const endD = new Date(month + '-01');
-        const startD = new Date(endD);
-        startD.setMonth(startD.getMonth() - 5);
-        
-        const startStr = `${startD.getFullYear()}-${String(startD.getMonth()+1).padStart(2,'0')}`;
-        const lineLabels = generateMonthRange(startStr, month);
-        const displayLabels = lineLabels.map(l => parseInt(l.split('-')[1]) + '月');
+        // 推移は最古の測定月を左端、対象月（通常は最新）を右端に、古い順（昇順）で並べる
+        const recordedMonths = [...new Set(allData
+            .filter(d => d['氏名'] === player && d['測定月'] && d['測定月'] <= month)
+            .map(d => d['測定月']))].sort();
+        const lineLabels = recordedMonths.length > 0 ? recordedMonths : [month];
+        const displayLabels = lineLabels.map((l, i) => {
+            const y = l.split('-')[0], m = parseInt(l.split('-')[1]);
+            return (i === 0 || m === 1) ? `${y.slice(2)}年${m}月` : `${m}月`;
+        });
 
         const groupDatasets = [];
         groups.forEach((g, i) => {
@@ -2166,12 +2323,12 @@
                 return s !== null ? Math.round(s * 100) / 100 : null;
             });
             groupDatasets.push({
-                label: g,
+                label: g.replace('分野', ''),
                 data: gData,
                 borderColor: color,
                 backgroundColor: 'transparent',
                 borderWidth: 2,
-                pointRadius: 2,
+                pointRadius: 3,
                 tension: 0,
                 spanGaps: true
             });
@@ -2186,11 +2343,16 @@
             },
             options: {
                 responsive: true, maintainAspectRatio: false,
-                layout: { padding: { top: 15 } },
+                layout: { padding: { top: 14, right: 6 } },
                 plugins: {
-                    legend: { position: 'top', labels: { boxWidth: 12, font: { size: 10 }, color: '#333' } },
+                    legend: { position: 'top', labels: { boxWidth: 10, font: { size: 9 }, color: '#333' } },
                     datalabels: {
-                        display: false 
+                        // 各ドットの付近に数値を小さく表示（印刷でも読める濃さ）
+                        align: 'top', anchor: 'end', offset: 1, clamp: true,
+                        color: function(context) { return context.dataset.borderColor; },
+                        font: { weight: 'bold', size: 8 },
+                        backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: 2, padding: 1,
+                        formatter: v => v !== null && v !== undefined ? (Math.round(v*10)/10).toFixed(1) : ''
                     }
                 },
                 scales: {
@@ -2205,7 +2367,17 @@
         tableContainer.innerHTML = '';
         const rowData = allData.find(d => d['氏名'] === player && d['測定月'] === month);
 
-        // 左列：フィジカル・プライオ・筋力（8種目）／右列：スプリント・可動域（10種目）
+        // 前回記録（同じ選手の直前の測定月。なければ「-」）
+        const prevMonths = [...new Set(allData
+            .filter(d => d['氏名'] === player && d['測定月'] && d['測定月'] < month)
+            .map(d => d['測定月']))].sort();
+        const prevMonth = prevMonths.length > 0 ? prevMonths[prevMonths.length - 1] : null;
+        const prevRowData = prevMonth
+            ? allData.find(d => d['氏名'] === player && d['測定月'] === prevMonth) : null;
+        const tableTitle = document.getElementById('print-table-title');
+        if (tableTitle) tableTitle.textContent = prevMonth ? `今回の記録（前回：${prevMonth}）` : '今回の記録（前回記録なし）';
+
+        // 左列：フィジカル・プライオ・筋力（8種目）／右列：スプリント・上半身可動域・下半身可動域（10種目）
         const columnGroups = [groups.slice(0, 3), groups.slice(3)];
 
         columnGroups.forEach(colGroups => {
@@ -2214,7 +2386,14 @@
 
             const thead = document.createElement('thead');
             const headerRow = document.createElement('tr');
-            headerRow.innerHTML = '<th>分野</th><th>種目</th><th>記録</th><th>点数</th><th>基準(130k)</th>';
+            const colgroup = document.createElement('colgroup');
+            ['17%', '21%', '17%', '17%', '11%', '17%'].forEach(w => {
+                const col = document.createElement('col');
+                col.style.width = w;
+                colgroup.appendChild(col);
+            });
+            table.appendChild(colgroup);
+            headerRow.innerHTML = '<th>分野</th><th>種目</th><th>今回</th><th>前回</th><th>点数</th><th>基準(130k)</th>';
             thead.appendChild(headerRow);
             table.appendChild(thead);
 
@@ -2240,7 +2419,14 @@
                     const val = rowData ? rowData[ev] : null;
                     const tdVal = document.createElement('td');
                     tdVal.textContent = val !== null && val !== undefined && val !== "" ? val + (eventUnits[ev] || "") : "-";
+                    tdVal.style.fontWeight = 'bold';
                     tr.appendChild(tdVal);
+
+                    const prevVal = prevRowData ? prevRowData[ev] : null;
+                    const tdPrev = document.createElement('td');
+                    tdPrev.textContent = prevVal !== null && prevVal !== undefined && prevVal !== "" ? prevVal + (eventUnits[ev] || "") : "-";
+                    tdPrev.style.color = '#666';
+                    tr.appendChild(tdPrev);
 
                     const score = calculateScore(ev, val);
                     const tdScore = document.createElement('td');
