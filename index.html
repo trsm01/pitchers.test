@@ -530,6 +530,8 @@
         .advice-body p { margin: 0 0 6px; }
         .advice-body p:last-child { margin-bottom: 0; }
         .advice-body strong { color: var(--accent); }
+        .advice-headline { display: block; font-size: 1.25rem; font-weight: 900; line-height: 1.5; margin-bottom: 4px; }
+        .print-advice-body .advice-headline { font-size: 1.1rem; color: #0d1b33; }
 
         .input-form { max-width: 880px; margin: 0 auto; }
         .input-section {
@@ -2459,6 +2461,25 @@
         if (!inPower && weakFoundation.length > 0) weak = weakFoundation;
 
         const lines = [];
+
+        // ⓪ 冒頭の要約見出し（課題・強み・やるべきことを一目で）
+        const ACTION_BY_GROUP = {
+            "体組成": "食事・増量", "筋力": "BSQ中心に筋力アップ",
+            "上半身柔軟": "胸郭メニュー", "下半身柔軟": "股関節メニュー",
+            "プライオ": "跳躍・出力の向上", "スプリント": "走行出力の向上"
+        };
+        const headlineTask = weak.length === 0
+            ? "大きな弱点なし"
+            : weak.map(g => groupLabel(g.group)).join('・');
+        const headlineStrength = gain
+            ? `${groupLabel(gain.group)}（向上中）`
+            : groupLabel(highest.group);
+        const headlineAction = weak.length === 0
+            ? "土台を伸ばし続ける"
+            : weakPowerOnly
+                ? "土台づくり優先（パワー期に伸ばす）"
+                : weak.map(g => ACTION_BY_GROUP[g.group] || groupLabel(g.group)).join('＋');
+        lines.push(`<span class="advice-headline">課題：${headlineTask}／強み：${headlineStrength}／やること：${headlineAction}</span>`);
 
         // ① ポジティブな一文（向上・相対的な強み・バランス）
         if (scores.length === 1) {
