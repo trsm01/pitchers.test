@@ -2524,23 +2524,18 @@
             lines.push(`一方で<strong>${groupLabel(drop.group)}</strong>は前回より落ちているため、測定条件や体調の影響も含め次回までに戻していくこと。`);
         }
 
-        // ③ 柔軟の種目別指摘（×・△は各種目ごとに、上半身/下半身に分けて）
+        // ③ 柔軟の指摘は上半身/下半身のカテゴリ別のみ（各種目には触れない）
         // 上下のバランスが悪い場合は明示し、上半身は胸郭メニュー、下半身は股関節メニューを指摘する
         const MOBILITY_MENU = { "上半身柔軟": "胸郭メニュー", "下半身柔軟": "股関節メニュー" };
-        const mobilityParts = [];
         const badMobility = [];
         MOBILITY_GROUPS.forEach(mg => {
-            const issues = (eventGroups[mg] || [])
-                .filter(ev => row[ev] === "×" || row[ev] === "△")
-                .map(ev => `${eventLabel(ev)}（${row[ev]}）`);
-            if (issues.length > 0) mobilityParts.push(`${groupLabel(mg)}では${issues.join('・')}`);
+            const hasIssue = (eventGroups[mg] || [])
+                .some(ev => row[ev] === "×" || row[ev] === "△");
             const g = byGroup[mg];
-            if (issues.length > 0 || (g && g.score < 4)) badMobility.push(mg);
+            if (hasIssue || (g && g.score < 4)) badMobility.push(mg);
         });
         if (badMobility.length > 0) {
-            let mobilityLine = mobilityParts.length > 0
-                ? `${mobilityParts.join('、')}が課題であり、筋力と両輪の分野として通年で各種目ごとに改善していくこと。`
-                : `${badMobility.map(mg => groupLabel(mg)).join('・')}が課題であり、筋力と両輪の分野として通年で改善していくこと。`;
+            let mobilityLine = `${badMobility.map(mg => groupLabel(mg)).join('・')}が課題であり、筋力と両輪の分野として通年で改善していくこと。`;
             // 上半身と下半身のバランス（差が大きく、低い方が水準未満の場合）
             const upper = byGroup["上半身柔軟"];
             const lowerBody = byGroup["下半身柔軟"];
