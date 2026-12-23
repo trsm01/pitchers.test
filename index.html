@@ -539,12 +539,8 @@
                             <label>新しい選手の氏名 *</label>
                             <input type="text" id="input-new-player" placeholder="例：山田 太郎" autocomplete="off">
                         </div>
-                        <div class="input-item">
-                            <label>入力パスワード *</label>
-                            <input type="password" id="input-password" autocomplete="current-password">
-                        </div>
                     </div>
-                    <p class="input-note">未測定の種目は空欄のまま送信できます。同じ選手・同じ測定月の記録が既にある場合は、送信時に上書きするか確認します。パスワードはこの端末に保存され、次回から入力不要です。</p>
+                    <p class="input-note">未測定の種目は空欄のまま送信できます。同じ選手・同じ測定月の記録が既にある場合は、送信時に上書きするか確認します。</p>
                 </div>
                 <div id="input-fields"></div>
                 <button class="submit-btn" id="input-submit" onclick="submitRecord(false)">この内容で送信する</button>
@@ -833,9 +829,6 @@
         if (current) playerSel.value = current;
         toggleNewPlayer();
 
-        const savedPw = localStorage.getItem('pitchers_input_password');
-        if (savedPw) document.getElementById('input-password').value = savedPw;
-
         if (inputFormBuilt) return;
         const wrap = document.getElementById('input-fields');
         for (const [groupName, events] of Object.entries(eventGroups)) {
@@ -893,11 +886,9 @@
         const name = playerSel === '__new__'
             ? document.getElementById('input-new-player').value.trim()
             : playerSel;
-        const password = document.getElementById('input-password').value;
 
         if (!month) { setInputStatus('測定月を選んでください。', 'err'); return; }
         if (!name) { setInputStatus('氏名を入力してください。', 'err'); return; }
-        if (!password) { setInputStatus('入力パスワードを入力してください。', 'err'); return; }
 
         const values = {};
         let filled = 0;
@@ -915,7 +906,7 @@
         btn.textContent = '送信中…';
         setInputStatus('スプレッドシートへ送信しています…', '');
 
-        const payload = { month: month, name: name, password: password, overwrite: !!overwrite, values: values };
+        const payload = { month: month, name: name, overwrite: !!overwrite, values: values };
         const callbackName = 'gasCallback_' + Date.now();
         const script = document.createElement('script');
         let finished = false;
@@ -940,7 +931,6 @@
             clearTimeout(timer);
             cleanup();
             if (res && res.ok) {
-                localStorage.setItem('pitchers_input_password', password);
                 setInputStatus('✅ 保存しました（' + month + '／' + name + '）。閲覧画面への反映には少し時間がかかる場合があります。', 'ok');
                 document.querySelectorAll('#input-fields [data-event]').forEach(f => f.value = '');
                 loadData();
@@ -950,9 +940,6 @@
                 } else {
                     setInputStatus('送信を中止しました。既存の記録はそのままです。', 'err');
                 }
-            } else if (res && res.code === 'password') {
-                localStorage.removeItem('pitchers_input_password');
-                setInputStatus('パスワードが違います。確認して再送信してください。', 'err');
             } else {
                 setInputStatus('保存できませんでした：' + ((res && res.message) || '不明なエラー'), 'err');
             }

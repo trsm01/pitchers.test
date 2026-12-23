@@ -4,7 +4,6 @@
 
 var SPREADSHEET_ID = "17ftU8aJBh_cvGESaqN4E9NaJWKYRLsgJWrF_TyOGg5A";
 var TARGET_SHEET_GID = 915344858;
-var PASSWORD_SHA256 = "9a205daf923be09eb8a0e882cc0fc017e8e29871c9f522bc36637fd215325d02";
 var EVENT_COLUMNS = [
   "除脂肪指数", "垂直跳び", "三段跳び", "5kgMB", "DL 速度",
   "BSQ", "BP", "KWテスト", "10m", "30m",
@@ -43,9 +42,6 @@ function doGet(e) {
 }
 
 function submitRecord_(payload) {
-  if (sha256Hex_(String(payload.password || "")) !== PASSWORD_SHA256) {
-    return { ok: false, code: "password", message: "パスワードが違います" };
-  }
   var month = String(payload.month || "").trim();
   var name = String(payload.name || "").trim();
   if (!/^\d{4}-\d{2}$/.test(month)) {
@@ -173,11 +169,3 @@ function normalizeMonth_(value) {
   return String(value || "").trim();
 }
 
-function sha256Hex_(text) {
-  var bytes = Utilities.computeDigest(
-    Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8);
-  return bytes.map(function (b) {
-    var v = (b + 256) % 256;
-    return ("0" + v.toString(16)).slice(-2);
-  }).join("");
-}
