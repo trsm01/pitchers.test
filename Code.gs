@@ -4,6 +4,9 @@
 
 var SPREADSHEET_ID = "17ftU8aJBh_cvGESaqN4E9NaJWKYRLsgJWrF_TyOGg5A";
 var TARGET_SHEET_GID = 915344858;
+var ROSTER_SHEET_NAME = "選手名簿";
+// 管理画面パスワードのSHA-256ハッシュ（平文はコードに残さない）
+var ADMIN_PASSWORD_SHA256 = "a642f95e8e9cf002f1fdac808380be6c70ff4db0eaa1531e0049affb906e0b61";
 var EVENT_COLUMNS = [
   "除脂肪指数", "垂直跳び", "三段跳び", "5kgMB", "DL 速度",
   "BSQ", "BP", "KWテスト", "10m", "30m",
@@ -26,10 +29,15 @@ function doGet(e) {
   var callback = (e && e.parameter && e.parameter.callback) || "";
   var result;
   try {
-    if (!e || !e.parameter || e.parameter.action !== "submit") {
-      result = { ok: true, message: "pitchers.test input endpoint" };
-    } else {
+    var action = (e && e.parameter && e.parameter.action) || "";
+    if (action === "submit") {
       result = submitRecord_(JSON.parse(e.parameter.data || "{}"));
+    } else if (action === "players") {
+      result = { ok: true, players: getRosterNames_() };
+    } else if (action === "admin") {
+      result = adminAction_(JSON.parse(e.parameter.data || "{}"));
+    } else {
+      result = { ok: true, message: "pitchers.test input endpoint" };
     }
   } catch (err) {
     result = { ok: false, code: "error", message: String(err && err.message || err) };
@@ -98,6 +106,13 @@ function submitRecord_(payload) {
       }
     }
 
+    // 名簿に1人以上登録されている場合は、名簿外の氏名を受け付けない
+    var roster = getRosterNames_();
+    if (roster.length > 0 && roster.indexOf(name) === -1) {
+      return { ok: false, code: "not_in_roster",
+        message: "この選手は名簿に登録されていません。指導者に確認してください" };
+    }
+
     var data = sheet.getDataRange().getValues();
     var monthCol = colIndex["測定月"];
     var nameCol = colIndex["氏名"];
@@ -128,6 +143,115 @@ function submitRecord_(payload) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// ===== 選手名簿・管理画面 =====
+
+function adminAction_(payload) {
+  if (sha256Hex_(String(payload.password || "")) !== ADMIN_PASSWORD_SHA256) {
+    return { ok: false, code: "password", message: "パスワードが違います" };
+  }
+  var op = String(payload.op || "");
+  var name = String(payload.name || "").trim();
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var sheet = ensureRosterSheet_();
+    var names = readRosterNames_(sheet);
+
+    if (op === "list") {
+      if (names.length === 0) {
+        names = seedRosterFromRecords_(sheet);
+      }
+      return { ok: true, players: names };
+    }
+    if (op === "add") {
+      if (!name || name.length > 50) {
+        return { ok: false, code: "validation", message: "氏名が不正です" };
+      }
+      if (names.indexOf(name) !== -1) {
+        return { ok: false, code: "duplicate_name", message: "その選手は既に名簿に登録されています" };
+      }
+      sheet.appendRow([name]);
+      names.push(name);
+      return { ok: true, players: names };
+    }
+    if (op === "delete") {
+      var idx = names.indexOf(name);
+      if (idx === -1) {
+        return { ok: false, code: "not_found", message: "その選手は名簿にいません" };
+      }
+      sheet.deleteRow(idx + 2); // 1行目は見出し
+      names.splice(idx, 1);
+      return { ok: true, players: names };
+    }
+    return { ok: false, code: "validation", message: "不明な操作です" };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// 名簿タブが無ければ作成し、見出しを用意して返す
+function ensureRosterSheet_() {
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var sheet = ss.getSheetByName(ROSTER_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(ROSTER_SHEET_NAME);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1).setValue("氏名");
+  }
+  return sheet;
+}
+
+// 名簿の氏名一覧（タブが無い・空なら空配列。タブは作らない）
+function getRosterNames_() {
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var sheet = ss.getSheetByName(ROSTER_SHEET_NAME);
+  if (!sheet) return [];
+  return readRosterNames_(sheet);
+}
+
+function readRosterNames_(sheet) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+  var values = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  var names = [];
+  values.forEach(function (row) {
+    var name = String(row[0] || "").trim();
+    if (name) names.push(name);
+  });
+  return names;
+}
+
+// 名簿が空のとき、既存記録の氏名から初期投入する
+function seedRosterFromRecords_(rosterSheet) {
+  var sheet = getTargetSheet_();
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0]
+    .map(function (h) { return normalizeHeader_(h); });
+  var nameCol = headers.indexOf("氏名");
+  if (nameCol === -1) return [];
+  var data = sheet.getDataRange().getValues();
+  var names = [];
+  for (var d = 1; d < data.length; d++) {
+    var name = String(data[d][nameCol] || "").trim();
+    if (name && names.indexOf(name) === -1) names.push(name);
+  }
+  if (names.length > 0) {
+    rosterSheet.getRange(2, 1, names.length, 1)
+      .setValues(names.map(function (n) { return [n]; }));
+  }
+  return names;
+}
+
+function sha256Hex_(text) {
+  var bytes = Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8);
+  return bytes.map(function (b) {
+    var v = (b + 256) % 256;
+    return ("0" + v.toString(16)).slice(-2);
+  }).join("");
 }
 
 function getTargetSheet_() {

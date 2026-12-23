@@ -14,136 +14,292 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <style>
         :root {
-            --bg-color: #f0f9ff;
-            --panel-bg: #ffffff;
-            --text-main: #333333;
-            --text-sub: #666666;
-            --accent: #0088cc;
-            --accent-hover: #006699;
-            --border-color: #cceeff;
-            --grid-color: #e6f2f8;
-            --danger: #ff5555;
+            --bg: #0a1428;
+            --bg-deep: #060e1e;
+            --panel: #0d1b33;
+            --panel-2: #122442;
+            --line: #1e3a63;
+            --text-main: #eef4ff;
+            --text-sub: #93a7c9;
+            --accent: #c8f31d;
+            --accent-dark: #0a1428;
+            --danger: #ff5a5a;
+            --ok: #7ee787;
         }
+
+        * { box-sizing: border-box; }
 
         body {
             font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
-            background-color: var(--bg-color);
+            background:
+                radial-gradient(900px 420px at 85% -80px, rgba(200,243,29,0.10), transparent 60%),
+                linear-gradient(180deg, #0c1a36 0%, var(--bg) 260px, var(--bg-deep) 100%);
+            background-attachment: fixed;
             color: var(--text-main);
             margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+            padding: 0 0 60px;
+            min-height: 100vh;
         }
 
-        /* ヘッダー・ナビゲーション */
+        /* ヘッダー */
         header {
-            background-color: #fff;
-            box-shadow: 0 2px 10px rgba(0,136,204,0.1);
-            padding: 15px 20px;
+            padding: 18px 20px 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
+            gap: 12px;
+            max-width: 1200px;
+            margin: 0 auto;
         }
 
-        header h1 {
-            margin: 0;
-            font-size: 1.4rem;
-            color: #111;
-            letter-spacing: 1px;
-        }
-
-        header h1 span {
+        .brand .brand-en {
+            font-size: 0.72rem;
+            font-weight: 900;
+            letter-spacing: 0.42em;
             color: var(--accent);
         }
 
-        .home-btn {
-            background-color: var(--accent);
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background-color 0.3s;
-            display: none;
+        .brand h1 {
+            margin: 2px 0 0;
+            font-size: 1.35rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            line-height: 1.25;
         }
 
-        .home-btn:hover {
-            background-color: var(--accent-hover);
+        .brand h1 span { color: var(--text-sub); font-size: 0.95rem; font-weight: 700; }
+
+        .header-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+        .home-btn, .admin-btn {
+            border: 1px solid var(--line);
+            background: rgba(18,36,66,0.7);
+            color: var(--text-main);
+            padding: 9px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
         }
+
+        .home-btn { display: none; border-color: var(--accent); color: var(--accent); }
+        .admin-btn { color: var(--text-sub); }
+        .admin-btn:hover, .home-btn:hover { background: var(--panel-2); }
 
         .container {
             max-width: 1200px;
-            margin: 20px auto;
-            padding: 0 20px;
+            margin: 6px auto 0;
+            padding: 0 16px;
         }
 
-        .view {
-            display: none;
-            animation: fadeIn 0.4s ease-in-out;
-        }
-
-        .view.active {
-            display: block;
-        }
+        .view { display: none; animation: fadeIn 0.35s ease-in-out; }
+        .view.active { display: block; }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
+            from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
+        .message {
+            text-align: center;
+            font-weight: 700;
+            color: var(--text-sub);
+            margin: 14px 0;
+            letter-spacing: 0.08em;
+        }
+
+        /* ヒーロー＋入力ボタン（最上部） */
+        .hero {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background:
+                repeating-linear-gradient(115deg, transparent 0 46px, rgba(200,243,29,0.05) 46px 48px),
+                linear-gradient(120deg, #10264a 0%, #0d1b33 55%, #0a1428 100%);
+            padding: 26px 22px 22px;
+            margin-bottom: 18px;
+        }
+
+        .hero::after {
+            content: "PITCHERS LAB";
+            position: absolute;
+            right: -6px;
+            top: 6px;
+            font-size: clamp(2.4rem, 9vw, 5.2rem);
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 0.02em;
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(147,167,201,0.35);
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .hero .hero-en {
+            font-size: 0.75rem;
+            font-weight: 900;
+            letter-spacing: 0.4em;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        .hero h2 {
+            margin: 0 0 4px;
+            font-size: clamp(1.5rem, 5.5vw, 2.3rem);
+            font-weight: 900;
+            letter-spacing: 0.03em;
+        }
+
+        .hero p {
+            margin: 0 0 18px;
+            color: var(--text-sub);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        .input-cta {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            border: none;
+            border-radius: 14px;
+            background: var(--accent);
+            color: var(--accent-dark);
+            padding: 20px 22px;
+            cursor: pointer;
+            text-align: left;
+            box-shadow: 0 10px 28px rgba(200,243,29,0.25);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .input-cta:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(200,243,29,0.35); }
+        .input-cta:active { transform: translateY(0); }
+
+        .input-cta .cta-en {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 900;
+            letter-spacing: 0.38em;
+        }
+
+        .input-cta .cta-ja {
+            display: block;
+            font-size: clamp(1.5rem, 6vw, 2rem);
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            line-height: 1.2;
+        }
+
+        .input-cta .cta-arrow {
+            font-size: 2rem;
+            font-weight: 900;
+            flex-shrink: 0;
+            margin-left: 12px;
+        }
+
+        /* メニューカード */
         .menu-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 30px;
-            margin-top: 50px;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
         }
 
         .menu-card {
-            background-color: var(--panel-bg);
-            border: 2px solid var(--border-color);
-            border-radius: 12px;
-            padding: 40px 20px;
-            text-align: center;
+            position: relative;
+            background: linear-gradient(160deg, var(--panel-2), var(--panel));
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 22px 20px 20px;
             cursor: pointer;
-            transition: all 0.3s;
-            box-shadow: 0 4px 15px rgba(0,136,204,0.05);
+            overflow: hidden;
+            transition: transform 0.2s, border-color 0.2s;
         }
 
-        .menu-card:hover {
-            transform: translateY(-5px);
-            border-color: var(--accent);
-            box-shadow: 0 8px 25px rgba(0,136,204,0.2);
+        .menu-card::before {
+            content: "";
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 4px;
+            background: var(--accent);
+            opacity: 0.85;
+        }
+
+        .menu-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+
+        .menu-card .card-num {
+            font-size: 0.8rem;
+            font-weight: 900;
+            letter-spacing: 0.3em;
+            color: var(--accent);
+        }
+
+        .menu-card .card-en {
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.32em;
+            color: var(--text-sub);
+            margin-top: 2px;
         }
 
         .menu-card h2 {
-            color: var(--accent);
-            margin-top: 0;
-            font-size: 1.8rem;
+            margin: 8px 0 6px;
+            font-size: 1.35rem;
+            font-weight: 900;
+            letter-spacing: 0.03em;
         }
 
         .menu-card p {
+            margin: 0;
             color: var(--text-sub);
-            font-size: 1rem;
-            line-height: 1.6;
+            font-size: 0.92rem;
+            line-height: 1.65;
         }
 
-        .controls {
-            background-color: var(--panel-bg);
+        /* 画面見出し */
+        .page-head { margin: 10px 0 16px; }
+        .page-head .head-en {
+            font-size: 0.72rem;
+            font-weight: 900;
+            letter-spacing: 0.4em;
+            color: var(--accent);
+        }
+        .page-head h2 {
+            margin: 2px 0 0;
+            font-size: clamp(1.5rem, 6vw, 2.1rem);
+            font-weight: 900;
+            letter-spacing: 0.04em;
+        }
+
+        .section-title {
+            margin: 0 0 14px;
+            font-size: 1.05rem;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 10px;
+        }
+
+        /* コントロール・パネル */
+        .controls, .chart-wrapper {
+            background: linear-gradient(160deg, var(--panel-2), var(--panel));
+            border: 1px solid var(--line);
+            border-radius: 16px;
             padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 10px rgba(0,136,204,0.1);
-            border: 1px solid var(--border-color);
+            margin-bottom: 16px;
         }
 
         .control-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 20px;
-            margin-bottom: 15px;
+            gap: 14px;
+            margin-bottom: 14px;
             align-items: flex-end;
         }
 
@@ -151,309 +307,305 @@
             display: flex;
             flex-direction: column;
             flex: 1;
-            min-width: 200px;
+            min-width: 180px;
         }
 
         label {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             color: var(--text-sub);
-            margin-bottom: 5px;
-            font-weight: bold;
+            margin-bottom: 6px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
         }
 
-        select, input[type="month"] {
-            background-color: #fff;
+        select, input[type="month"], input[type="text"], input[type="password"], input[type="number"] {
+            background: #081226;
             color: var(--text-main);
-            border: 1px solid #ccc;
-            padding: 10px;
-            border-radius: 4px;
-            font-size: 1rem;
+            border: 1px solid var(--line);
+            padding: 13px 12px;
+            border-radius: 10px;
+            font-size: 1.05rem;
             outline: none;
-            transition: border-color 0.3s;
+            width: 100%;
+            color-scheme: dark;
         }
+
+        select:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(200,243,29,0.25); }
 
         .highlight select {
-            font-size: 1.15rem;
-            padding: 12px;
-            border: 2px solid var(--accent);
-            color: var(--accent-hover);
-            font-weight: bold;
-            box-shadow: 0 2px 5px rgba(0,136,204,0.15);
-        }
-
-        select:focus, input:focus { border-color: var(--accent); }
-
-        .chart-layout {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-        }
-
-        .chart-wrapper {
-            background-color: var(--panel-bg);
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,136,204,0.1);
-            border: 1px solid var(--border-color);
-            position: relative;
-        }
-
-        .radar-container {
-            flex: 1;
-            min-width: 300px;
-            max-width: 500px;
-            height: 450px;
-        }
-
-        .line-container {
-            flex: 2;
-            min-width: 300px;
-            height: 450px;
-        }
-
-        .compare-line-container {
-            width: 100%;
-            height: 550px;
-        }
-
-        .section-title {
-            text-align: center;
-            color: var(--text-main);
             font-size: 1.2rem;
-            margin-top: 0;
-            margin-bottom: 15px;
-            border-bottom: 1px dashed var(--border-color);
-            padding-bottom: 10px;
+            font-weight: 900;
+            border: 2px solid var(--accent);
+            color: #fff;
         }
 
-        .checkbox-container {
+        .chart-layout { display: flex; flex-wrap: wrap; gap: 16px; }
+        .chart-wrapper { position: relative; }
+        .radar-container { flex: 1; min-width: 290px; max-width: 520px; height: 470px; }
+        .line-container { flex: 2; min-width: 290px; height: 470px; }
+        .compare-line-container { width: 100%; height: 550px; }
+
+        .speed-badge {
+            color: var(--accent);
+            font-weight: 900;
             display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(200,243,29,0.08);
+            padding: 10px 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(200,243,29,0.45);
             flex-wrap: wrap;
-            gap: 20px;
         }
 
+        .checkbox-container { display: flex; flex-wrap: wrap; gap: 14px; }
         .checkbox-section {
             flex: 1;
-            min-width: 300px;
-            background: #fafafa;
-            border: 1px solid #eee;
-            border-radius: 8px;
-            padding: 15px;
+            min-width: 260px;
+            background: rgba(8,18,38,0.55);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 14px;
         }
-
         .checkbox-section h3 {
-            margin-top: 0;
-            font-size: 1rem;
-            color: var(--accent-hover);
-            border-bottom: 2px solid var(--border-color);
+            margin: 0 0 12px;
+            font-size: 0.95rem;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--line);
             padding-bottom: 8px;
-            margin-bottom: 12px;
         }
-
-        .checkbox-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
+        .checkbox-list { display: flex; flex-wrap: wrap; gap: 8px; }
         .checkbox-label {
             display: flex;
             align-items: center;
             cursor: pointer;
-            font-size: 0.9rem;
-            padding: 6px 12px;
-            background: #fff;
-            border: 1px solid #ccc;
-            border-radius: 20px;
+            font-size: 0.95rem;
+            padding: 9px 14px;
+            background: #0d1b33;
+            border: 1px solid var(--line);
+            border-radius: 999px;
             transition: all 0.2s;
             user-select: none;
+            color: var(--text-main);
+            margin: 0;
         }
-
-        .checkbox-label:hover { border-color: var(--accent); background-color: var(--bg-color); }
+        .checkbox-label:hover { border-color: var(--accent); }
         .checkbox-label input { display: none; }
-        .checkbox-label.selected { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: bold; }
-        .checkbox-label.line-selected { background: #666; color: #fff; border-color: #666; font-weight: bold; }
+        .checkbox-label.selected { background: var(--accent); color: var(--accent-dark); border-color: var(--accent); font-weight: 900; }
+        .checkbox-label.line-selected { background: #ff5a5a; color: #fff; border-color: #ff5a5a; font-weight: 900; }
 
-        .message {
-            text-align: center;
-            font-weight: bold;
-            color: var(--accent);
-            margin-bottom: 20px;
-        }
-
+        /* 基準表 */
         .criteria-table-wrapper {
             overflow-x: auto;
-            background-color: var(--panel-bg);
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,136,204,0.1);
-            border: 1px solid var(--border-color);
-            padding: 20px;
+            background: linear-gradient(160deg, var(--panel-2), var(--panel));
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 16px;
+            -webkit-overflow-scrolling: touch;
         }
-
-        .criteria-table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 800px;
-        }
-
+        .criteria-table { width: 100%; border-collapse: collapse; min-width: 820px; }
         .criteria-table th, .criteria-table td {
-            border: 1px solid var(--border-color);
-            padding: 10px;
+            border: 1px solid var(--line);
+            padding: 11px 8px;
             text-align: center;
             font-size: 0.95rem;
         }
-
         .criteria-table th {
-            background-color: var(--bg-color);
-            color: var(--accent-hover);
-            font-weight: bold;
+            background: #081226;
+            color: var(--accent);
+            font-weight: 900;
+            white-space: nowrap;
+            letter-spacing: 0.03em;
+        }
+        .criteria-table th:first-child {
+            background: var(--accent);
+            color: var(--accent-dark);
+            position: sticky;
+            left: 0;
+            z-index: 1;
+        }
+        .criteria-table td:first-child {
+            font-weight: 900;
+            background: #0d1b33;
+            position: sticky;
+            left: 0;
+            z-index: 1;
             white-space: nowrap;
         }
+        .criteria-table tr:hover td { background: rgba(200,243,29,0.06); }
+        .criteria-table tr:hover td:first-child { background: #122442; }
 
-        .criteria-table th:first-child {
-            background-color: var(--accent);
-            color: white;
-            position: sticky;
-            left: 0;
-            z-index: 1;
+        /* 入力フォーム */
+        .input-form { max-width: 880px; margin: 0 auto; }
+        .input-section {
+            background: linear-gradient(160deg, var(--panel-2), var(--panel));
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
         }
-
-        .criteria-table td:first-child {
-            font-weight: bold;
-            background-color: #f9f9f9;
-            position: sticky;
-            left: 0;
-            z-index: 1;
+        .input-section h3 {
+            margin: 0 0 14px;
+            font-size: 1.1rem;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 10px;
         }
-
-        .criteria-table tr:hover td {
-            background-color: var(--bg-color);
+        .input-section h3 .head-en {
+            display: block;
+            font-size: 0.65rem;
+            letter-spacing: 0.36em;
+            color: var(--accent);
+            margin-bottom: 2px;
         }
+        .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+        .input-item { display: flex; flex-direction: column; }
+        .input-item input, .input-item select { font-size: 1.15rem; font-weight: 700; padding: 14px 12px; }
+        .input-note { color: var(--text-sub); font-size: 0.92rem; line-height: 1.7; margin: 14px 0 0; }
+        .submit-btn {
+            width: 100%;
+            background: var(--accent);
+            color: var(--accent-dark);
+            border: none;
+            padding: 19px;
+            border-radius: 14px;
+            font-size: 1.25rem;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+            box-shadow: 0 10px 28px rgba(200,243,29,0.22);
+        }
+        .submit-btn:hover { filter: brightness(1.06); }
+        .submit-btn:disabled { background: #3a4a68; color: #93a7c9; cursor: wait; box-shadow: none; }
+        .input-status { text-align: center; font-weight: 900; margin: 16px 0; min-height: 1.5em; line-height: 1.6; font-size: 1.05rem; }
+        .input-status.ok { color: var(--ok); }
+        .input-status.err { color: var(--danger); }
 
-        /* 個票印刷（A4対応）のスタイル */
+        /* 管理画面 */
+        .admin-wrap { max-width: 720px; margin: 0 auto; }
+        .admin-add-row { display: flex; gap: 10px; }
+        .admin-add-row input { flex: 1; }
+        .admin-add-btn {
+            background: var(--accent);
+            color: var(--accent-dark);
+            border: none;
+            border-radius: 10px;
+            padding: 0 22px;
+            font-size: 1.05rem;
+            font-weight: 900;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .admin-add-btn:disabled { background: #3a4a68; color: #93a7c9; cursor: wait; }
+        .roster-list { list-style: none; margin: 0; padding: 0; }
+        .roster-list li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 6px;
+            border-bottom: 1px solid var(--line);
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+        .roster-list li:last-child { border-bottom: none; }
+        .roster-num { color: var(--accent); font-weight: 900; font-size: 0.85rem; letter-spacing: 0.15em; margin-right: 12px; }
+        .roster-delete-btn {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid rgba(255,90,90,0.55);
+            border-radius: 999px;
+            padding: 7px 16px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .roster-delete-btn:hover { background: rgba(255,90,90,0.12); }
+        .roster-delete-btn:disabled { opacity: 0.4; cursor: wait; }
+        .roster-empty { color: var(--text-sub); text-align: center; padding: 18px 0; }
+
+        /* 個票印刷（紙用・白背景維持） */
         .print-sheet {
-            background-color: var(--panel-bg);
-            border: 1px solid var(--border-color);
+            background-color: #ffffff;
+            color: #222;
             border-radius: 12px;
             padding: 30px;
             margin-top: 15px;
-            box-shadow: 0 4px 15px rgba(0,136,204,0.05);
             max-width: 900px;
             margin-left: auto;
             margin-right: auto;
         }
-
         .print-header {
-            border-bottom: 3px double var(--accent);
+            border-bottom: 3px double #0d1b33;
             padding-bottom: 12px;
             margin-bottom: 15px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
         }
-
-        .print-header h2 {
-            margin: 0;
-            color: var(--accent-hover);
-            font-size: 1.8rem;
-            letter-spacing: 2px;
-        }
-
-        .print-meta {
-            display: flex;
-            gap: 20px;
-            align-items: center;
-            font-size: 1.1rem;
-            font-weight: bold;
-        }
-
+        .print-header h2 { margin: 0; color: #0d1b33; font-size: 1.8rem; letter-spacing: 2px; }
+        .print-header h2 span { font-size: 0.8rem; letter-spacing: 0.35em; color: #7a8aa5; }
+        .print-meta { display: flex; gap: 18px; align-items: center; font-size: 1.05rem; font-weight: bold; flex-wrap: wrap; }
         .print-speed {
-            background-color: #fff0f0;
-            color: var(--danger);
-            border: 1px solid #ffcccc;
+            background-color: #f4f9d8;
+            color: #3d5200;
+            border: 1px solid #c8f31d;
             padding: 5px 12px;
             border-radius: 6px;
         }
+        .print-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 15px; }
+        .print-chart-box { border: 1px solid #d7e0ee; border-radius: 8px; padding: 12px; background-color: #fafcfe; }
+        .print-chart-box h4 { margin: 0 0 8px; color: #222; font-size: 0.95rem; border-bottom: 1px dashed #d7e0ee; padding-bottom: 5px; }
+        .canvas-holder { position: relative; height: 250px; width: 100%; }
+        .print-table-section h4 { margin: 0 0 8px; font-size: 0.95rem; border-bottom: 1px dashed #d7e0ee; padding-bottom: 5px; color: #222; }
+        .print-records-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; color: #222; }
+        .print-records-table th, .print-records-table td { border: 1px solid #ddd; padding: 5px 6px; text-align: center; }
+        .print-records-table th { background-color: #0d1b33; color: #fff; font-weight: bold; }
 
-        .print-charts {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 15px;
-        }
-
-        .print-chart-box {
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 12px;
-            background-color: #fafafa;
-        }
-
-        .print-chart-box h4 {
-            margin-top: 0;
-            margin-bottom: 8px;
-            color: var(--text-main);
-            font-size: 0.95rem;
-            border-bottom: 1px dashed var(--border-color);
-            padding-bottom: 5px;
-        }
-
-        .canvas-holder {
-            position: relative;
-            height: 250px;
+        .print-btn {
+            background: var(--accent);
+            color: var(--accent-dark);
+            border: none;
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-weight: 900;
+            font-size: 1.05rem;
+            cursor: pointer;
             width: 100%;
         }
 
-        .print-table-section h4 {
-            margin-top: 0;
-            margin-bottom: 8px;
-            font-size: 0.95rem;
-            border-bottom: 1px dashed var(--border-color);
-            padding-bottom: 5px;
+        @media (max-width: 640px) {
+            header { padding: 14px 14px 10px; }
+            .brand h1 { font-size: 1.08rem; }
+            .brand h1 span { display: block; font-size: 0.82rem; }
+            .container { padding: 0 12px; }
+            .hero { padding: 20px 16px 16px; }
+            .menu-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .menu-card { padding: 16px 14px; }
+            .menu-card h2 { font-size: 1.08rem; }
+            .menu-card p { font-size: 0.82rem; }
+            .controls, .chart-wrapper, .input-section { padding: 16px 14px; }
+            .radar-container, .line-container { height: 420px; min-width: 0; width: 100%; }
+            .compare-line-container { height: 460px; }
+            .input-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .print-charts { grid-template-columns: 1fr; }
+            .print-sheet { padding: 18px 14px; }
+            .control-item { min-width: 140px; }
         }
-
-        .print-records-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.8rem;
-        }
-
-        .print-records-table th, .print-records-table td {
-            border: 1px solid #ddd;
-            padding: 5px 6px;
-            text-align: center;
-        }
-
-        .print-records-table th {
-            background-color: #f2f8fc;
-            color: var(--accent-hover);
-            font-weight: bold;
-        }
-
-
-        /* 記録入力フォーム */
-        .input-form { max-width: 860px; margin: 0 auto; }
-        .input-section { background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,136,204,0.1); }
-        .input-section h3 { margin-top: 0; color: var(--accent-hover); border-bottom: 2px solid var(--border-color); padding-bottom: 8px; }
-        .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-        .input-item { display: flex; flex-direction: column; }
-        .input-item input, .input-item select { background: #fff; color: var(--text-main); border: 1px solid #ccc; padding: 12px; border-radius: 4px; font-size: 1.05rem; outline: none; width: 100%; box-sizing: border-box; }
-        .input-note { color: var(--text-sub); font-size: 0.9rem; line-height: 1.6; }
-        .submit-btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 16px; border-radius: 8px; font-size: 1.15rem; font-weight: bold; cursor: pointer; }
-        .submit-btn:hover { background: var(--accent-hover); }
-        .submit-btn:disabled { background: #999; cursor: wait; }
-        .input-status { text-align: center; font-weight: bold; margin: 16px 0; min-height: 1.5em; line-height: 1.6; }
-        .input-status.ok { color: #1a7f37; }
-        .input-status.err { color: #d32f2f; }
 
         @media print {
             body {
-                background-color: #fff !important;
+                background: #fff !important;
                 color: #000 !important;
                 padding: 0 !important;
                 margin: 0 !important;
             }
-            header, .home-btn, .controls, #status-message, .no-print {
+            header, .home-btn, .admin-btn, .controls, #status-message, .no-print {
                 display: none !important;
             }
             .container {
@@ -462,12 +614,8 @@
                 padding: 0 !important;
                 margin: 0 !important;
             }
-            .view {
-                display: none !important;
-            }
-            .view.active {
-                display: block !important;
-            }
+            .view { display: none !important; }
+            .view.active { display: block !important; }
             .print-sheet {
                 box-shadow: none !important;
                 border: none !important;
@@ -487,35 +635,56 @@
 <body>
 
     <header>
-        <h1>庄和高校野球部投手陣 <span>体力測定結果閲覧システム</span></h1>
-        <button id="home-btn" class="home-btn" onclick="switchView('home')">◀ メニューに戻る</button>
+        <div class="brand">
+            <div class="brand-en">SHOWA PITCHERS LAB</div>
+            <h1>庄和高校野球部 投手陣 <span>体力測定データ</span></h1>
+        </div>
+        <div class="header-actions">
+            <button id="home-btn" class="home-btn" onclick="switchView('home')">◀ メニュー</button>
+            <button class="admin-btn" onclick="switchView('admin')">指導者用 管理</button>
+        </div>
     </header>
 
     <div class="container">
         <div id="status-message" class="message">データを読み込み中...</div>
 
         <div id="view-home" class="view active">
+            <div class="hero">
+                <div class="hero-en">PHYSICAL TEST</div>
+                <h2>測って、比べて、強くなる。</h2>
+                <p>測定が終わったら、まずここから記録を入力してください。</p>
+                <button class="input-cta" onclick="switchView('input')">
+                    <span>
+                        <span class="cta-en">INPUT RECORD</span>
+                        <span class="cta-ja">記録を入力</span>
+                    </span>
+                    <span class="cta-arrow">→</span>
+                </button>
+            </div>
             <div class="menu-grid">
                 <div class="menu-card" onclick="switchView('personal')">
-                    <h2>👤 個人記録の確認</h2>
-                    <p>個人の分野別バランス（レーダーチャート）と<br>種目ごとの記録推移を確認し、<br>弱点や成長を分析します。</p>
+                    <div class="card-num">01</div>
+                    <div class="card-en">PERSONAL DATA</div>
+                    <h2>個人記録の確認</h2>
+                    <p>分野別バランスと種目ごとの推移から、弱点と成長を分析します。</p>
                 </div>
                 <div class="menu-card" onclick="switchView('compare')">
-                    <h2>📊 個人間記録の比較</h2>
-                    <p>複数の選手や、目標とするキロラインを<br>グラフに重ね合わせて比較し、<br>チーム内での立ち位置を確認します。</p>
+                    <div class="card-num">02</div>
+                    <div class="card-en">COMPARE</div>
+                    <h2>個人間記録の比較</h2>
+                    <p>複数の選手や目標キロラインを重ねて、チーム内の立ち位置を確認します。</p>
                 </div>
                 <div class="menu-card" onclick="switchView('criteria')">
-                    <h2>📋 各種記録数値と球速</h2>
-                    <p>目標とする球速（キロライン）ごとに<br>各種目の基準値一覧を確認できます。</p>
+                    <div class="card-num">03</div>
+                    <div class="card-en">STANDARDS</div>
+                    <h2>各種記録数値と球速</h2>
+                    <p>目標球速（キロライン）ごとの各種目基準値一覧を確認できます。</p>
                 </div>
                 <div class="menu-card" onclick="switchView('print')">
-                    <h2>🖨️ 個票の印刷</h2>
-                    <p>選手と測定月を指定し、分析チャート、<br>分野別の推移折れ線グラフ、全記録をまとめた<br>A4サイズの個票を印刷・PDF保存します。</p>
-                </div>
-
-                <div class="menu-card" onclick="switchView('input')">
-                    <h2>✏️ 記録を入力</h2>
-                    <p>測定結果をこのサイトから直接入力し、<br>スプレッドシートへ保存します。</p>
+                    <div class="card-num">04</div>
+                    <div class="card-en">REPORT PRINT</div>
+                    <h2>個票の印刷</h2>
+                    <p>選手と測定月を指定し、分析チャートと全記録をまとめたA4個票を印刷・PDF保存します。</p>
                 </div>
             </div>
         </div>
@@ -523,9 +692,9 @@
 
         <div id="view-input" class="view">
             <div class="input-form">
-                <h3 class="section-title">✏️ 体力測定 記録入力</h3>
+                <div class="page-head"><div class="head-en">INPUT RECORD</div><h2>体力測定 記録入力</h2></div>
                 <div class="input-section">
-                    <h3>基本情報</h3>
+                    <h3><span class="head-en">BASIC INFO</span>基本情報</h3>
                     <div class="input-grid">
                         <div class="input-item">
                             <label>測定月 *</label>
@@ -533,14 +702,10 @@
                         </div>
                         <div class="input-item">
                             <label>氏名 *</label>
-                            <select id="input-player" onchange="toggleNewPlayer()"></select>
-                        </div>
-                        <div class="input-item" id="input-new-player-wrap" style="display:none;">
-                            <label>新しい選手の氏名 *</label>
-                            <input type="text" id="input-new-player" placeholder="例：山田 太郎" autocomplete="off">
+                            <select id="input-player"></select>
                         </div>
                     </div>
-                    <p class="input-note">未測定の種目は空欄のまま送信できます。同じ選手・同じ測定月の記録が既にある場合は、送信時に上書きするか確認します。</p>
+                    <p class="input-note">未測定の種目は空欄のまま送信できます。同じ選手・同じ測定月の記録が既にある場合は、送信時に上書きするか確認します。氏名が一覧にない場合は指導者に伝えてください。</p>
                 </div>
                 <div id="input-fields"></div>
                 <button class="submit-btn" id="input-submit" onclick="submitRecord(false)">この内容で送信する</button>
@@ -548,18 +713,46 @@
             </div>
         </div>
 
+        <div id="view-admin" class="view">
+            <div class="admin-wrap">
+                <div class="page-head"><div class="head-en">COACH ONLY / ROSTER</div><h2>選手名簿の管理</h2></div>
+                <div class="input-section" id="admin-login">
+                    <h3><span class="head-en">PASSWORD</span>管理パスワード</h3>
+                    <div class="admin-add-row">
+                        <input type="password" id="admin-password" placeholder="パスワード" autocomplete="current-password">
+                        <button class="admin-add-btn" id="admin-open-btn" onclick="openAdmin()">開く</button>
+                    </div>
+                    <p class="input-note">選手の追加・削除は指導者がここから行います。入力フォームの氏名一覧は、この名簿が正本になります。</p>
+                </div>
+                <div id="admin-panel" style="display:none;">
+                    <div class="input-section">
+                        <h3><span class="head-en">ADD PLAYER</span>選手を追加</h3>
+                        <div class="admin-add-row">
+                            <input type="text" id="admin-new-name" placeholder="例：山田 太郎" autocomplete="off">
+                            <button class="admin-add-btn" id="admin-add-btn" onclick="adminAddPlayer()">追加</button>
+                        </div>
+                    </div>
+                    <div class="input-section">
+                        <h3><span class="head-en">ROSTER</span>登録選手 <span id="admin-count"></span></h3>
+                        <ul class="roster-list" id="admin-roster-list"></ul>
+                        <p class="input-note">名簿から削除しても、過去の測定記録は消えません（閲覧・比較にはそのまま残ります）。</p>
+                    </div>
+                </div>
+                <div class="input-status" id="admin-status"></div>
+            </div>
+        </div>
+
         <div id="view-personal" class="view">
+            <div class="page-head"><div class="head-en">PERSONAL DATA</div><h2>個人記録の確認</h2></div>
             <div class="controls">
                 <div class="control-row" style="align-items: center;">
                     <div class="control-item highlight" style="flex: none; min-width: 250px;">
                         <label>選手を選択</label>
                         <select id="personal-player" onchange="updatePersonalView()"></select>
                     </div>
-                    <div id="estimated-pitch-speed" style="color: var(--danger); font-weight: bold; display: flex; align-items: center; gap: 8px; margin-left: 10px; background: #fff0f0; padding: 10px 20px; border-radius: 8px; border: 1px solid #ffcccc;">
-                        ⚾ 予想球速: -- km/h
-                    </div>
+                    <div id="estimated-pitch-speed" class="speed-badge">予想球速: -- km/h</div>
                 </div>
-                <div class="checkbox-container" style="border-top: 1px dashed #ccc; padding-top: 15px; margin-top: 15px;">
+                <div class="checkbox-container" >
                     <div class="checkbox-section" style="flex: none; width: 100%;">
                         <h3 style="margin-bottom: 8px;">目標基準ラインと比較（複数選択可）</h3>
                         <div id="personal-line-cb" class="checkbox-list"></div>
@@ -569,7 +762,7 @@
 
             <div class="chart-layout">
                 <div class="chart-wrapper radar-container">
-                    <h3 class="section-title">📊 分野別バランス分析 (6点満点)</h3>
+                    <h3 class="section-title">分野別バランス分析（6点満点）</h3>
                     <div style="margin-bottom: 10px; text-align: center;">
                         <label style="display:inline-block; margin-right:10px;">基準月:</label>
                         <select id="personal-radar-month" onchange="updatePersonalView()" style="width:auto; padding:5px;"></select>
@@ -578,7 +771,7 @@
                 </div>
 
                 <div class="chart-wrapper line-container">
-                    <h3 class="section-title">📈 種目別 記録推移</h3>
+                    <h3 class="section-title">種目別 記録推移</h3>
                     <div class="control-row" style="margin-bottom: 10px;">
                         <div class="control-item">
                             <select id="personal-event" onchange="updatePersonalView()"></select>
@@ -598,6 +791,7 @@
         </div>
 
         <div id="view-compare" class="view">
+            <div class="page-head"><div class="head-en">COMPARE</div><h2>個人間記録の比較</h2></div>
             <div class="controls">
                 <div class="control-row">
                     <div class="control-item highlight" style="flex: 2;">
@@ -614,7 +808,7 @@
                     </div>
                 </div>
 
-                <div class="checkbox-container" style="border-top: 1px dashed #ccc; padding-top: 20px;">
+                <div class="checkbox-container" >
                     <div class="checkbox-section">
                         <h3>表示する選手（複数選択可）</h3>
                         <div id="compare-player-cb" class="checkbox-list"></div>
@@ -632,7 +826,7 @@
         </div>
 
         <div id="view-criteria" class="view">
-            <h3 class="section-title">📋 各種記録数値と予想球速 基準表</h3>
+            <div class="page-head"><div class="head-en">STANDARDS</div><h2>各種記録数値と予想球速 基準表</h2></div>
             <div class="criteria-table-wrapper">
                 <table class="criteria-table">
                     <thead>
@@ -671,6 +865,7 @@
         </div>
 
         <div id="view-print" class="view">
+            <div class="page-head no-print"><div class="head-en">REPORT PRINT</div><h2>個票の印刷</h2></div>
             <div class="controls no-print">
                 <div class="control-row" style="align-items: center;">
                     <div class="control-item highlight">
@@ -683,30 +878,30 @@
                     </div>
                     <div class="control-item" style="flex: none; min-width: 180px;">
                         <label>&nbsp;</label>
-                        <button onclick="window.print()" style="background-color: var(--danger); color: white; border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; cursor: pointer; transition: background-color 0.3s; width: 100%;">🖨️ 印刷 / PDF保存</button>
+                        <button class="print-btn" onclick="window.print()">印刷 / PDF保存</button>
                     </div>
                 </div>
             </div>
 
             <div id="print-sheet" class="print-sheet">
                 <div class="print-header">
-                    <h2>体力測定個票 <span>REPORT</span></h2>
+                    <h2>体力測定個票 <span>PITCHERS LAB REPORT</span></h2>
                     <div class="print-meta">
-                        <div>氏名: <span id="print-meta-player" style="color: var(--accent-hover);">--</span></div>
+                        <div>氏名: <span id="print-meta-player">--</span></div>
                         <div>測定月: <span id="print-meta-month">--</span></div>
-                        <div class="print-speed" id="print-meta-speed">⚾ 予想球速: -- km/h</div>
+                        <div class="print-speed" id="print-meta-speed">予想球速: -- km/h</div>
                     </div>
                 </div>
 
                 <div class="print-charts">
                     <div class="print-chart-box">
-                        <h4>📊 分野別バランス分析 (6点満点)</h4>
+                        <h4>分野別バランス分析（6点満点）</h4>
                         <div class="canvas-holder">
                             <canvas id="printRadarChart"></canvas>
                         </div>
                     </div>
                     <div class="print-chart-box">
-                        <h4>📈 分野別平均点の推移 (折れ線グラフ)</h4>
+                        <h4>分野別平均点の推移（折れ線グラフ）</h4>
                         <div class="canvas-holder">
                             <canvas id="printGroupLineChart"></canvas>
                         </div>
@@ -714,7 +909,7 @@
                 </div>
 
                 <div class="print-table-section">
-                    <h4>📋 測定種目 記録一覧</h4>
+                    <h4>測定種目 記録一覧</h4>
                     <div id="print-table-container">
                     </div>
                 </div>
@@ -731,6 +926,9 @@
     // ==========================================
 
     Chart.register(ChartDataLabels);
+    Chart.defaults.color = '#c7d5ee';
+    Chart.defaults.borderColor = 'rgba(147,167,201,0.18)';
+    Chart.defaults.font.family = '"Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
 
     const criteria = {
         "除脂肪指数": { 150: 22, 140: 21, 130: 20, 125: 19, 120: 18, 115: 17, type: "higher" },
@@ -767,7 +965,7 @@
         "可動域分野": ["ブリッジ", "90:90", "開脚", "股関節外旋", "立位前屈", "足首", "胸郭回旋", "広背筋"]
     };
 
-    const palette = ['#0088cc', '#ff7733', '#33cc66', '#9933cc', '#ff3366', '#f2c80f', '#00b3b3'];
+    const palette = ['#c8f31d', '#38bdf8', '#fb923c', '#f472b6', '#a78bfa', '#34d399', '#facc15'];
 
     let allData = [];
     let availableMonths = [];
@@ -811,6 +1009,34 @@
     };
 
 
+    // ===== GAS通信（JSONP） =====
+    function gasJsonp(action, payload, onDone) {
+        const callbackName = 'gasCallback_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const script = document.createElement('script');
+        let finished = false;
+        const cleanup = () => { delete window[callbackName]; script.remove(); };
+        const timer = setTimeout(() => {
+            if (finished) return;
+            finished = true; cleanup();
+            onDone(null, 'timeout');
+        }, 30000);
+        window[callbackName] = (res) => {
+            if (finished) return;
+            finished = true; clearTimeout(timer); cleanup();
+            onDone(res, null);
+        };
+        script.onerror = () => {
+            if (finished) return;
+            finished = true; clearTimeout(timer); cleanup();
+            onDone(null, 'error');
+        };
+        script.src = GAS_ENDPOINT_URL
+            + '?action=' + encodeURIComponent(action)
+            + '&callback=' + encodeURIComponent(callbackName)
+            + (payload ? '&data=' + encodeURIComponent(JSON.stringify(payload)) : '');
+        document.body.appendChild(script);
+    }
+
     // ===== 記録入力フォーム =====
     let inputFormBuilt = false;
 
@@ -822,12 +1048,19 @@
         }
         const playerSel = document.getElementById('input-player');
         const current = playerSel.value;
-        const names = [...new Set(allData.map(row => row['氏名']).filter(name => name))].sort();
-        playerSel.innerHTML = '';
-        names.forEach(name => playerSel.add(new Option(name, name)));
-        playerSel.add(new Option('＋ 新しい選手を入力', '__new__'));
-        if (current) playerSel.value = current;
-        toggleNewPlayer();
+        const recordNames = [...new Set(allData.map(row => row['氏名']).filter(name => name))].sort();
+        const fillPlayers = (names) => {
+            playerSel.innerHTML = '';
+            names.forEach(name => playerSel.add(new Option(name, name)));
+            if (current && names.includes(current)) playerSel.value = current;
+        };
+        // まず記録中の氏名で表示し、名簿が取得できて空でなければ名簿を正本にする
+        fillPlayers(recordNames);
+        gasJsonp('players', null, (res) => {
+            if (res && res.ok && Array.isArray(res.players) && res.players.length > 0) {
+                fillPlayers(res.players);
+            }
+        });
 
         if (inputFormBuilt) return;
         const wrap = document.getElementById('input-fields');
@@ -835,7 +1068,8 @@
             const section = document.createElement('div');
             section.className = 'input-section';
             const h = document.createElement('h3');
-            h.textContent = groupName;
+            const groupEn = { 'フィジカル分野': 'PHYSICAL', 'プライオ分野': 'PLYOMETRICS', '筋力分野': 'STRENGTH', 'スプリント分野': 'SPRINT', '可動域分野': 'MOBILITY' }[groupName] || '';
+            h.innerHTML = '<span class="head-en">' + groupEn + '</span>' + groupName;
             section.appendChild(h);
             const grid = document.createElement('div');
             grid.className = 'input-grid';
@@ -869,11 +1103,6 @@
         inputFormBuilt = true;
     }
 
-    function toggleNewPlayer() {
-        const isNew = document.getElementById('input-player').value === '__new__';
-        document.getElementById('input-new-player-wrap').style.display = isNew ? 'flex' : 'none';
-    }
-
     function setInputStatus(text, cls) {
         const el = document.getElementById('input-status');
         el.textContent = text;
@@ -882,10 +1111,7 @@
 
     function submitRecord(overwrite) {
         const month = document.getElementById('input-month').value;
-        const playerSel = document.getElementById('input-player').value;
-        const name = playerSel === '__new__'
-            ? document.getElementById('input-new-player').value.trim()
-            : playerSel;
+        const name = document.getElementById('input-player').value;
 
         if (!month) { setInputStatus('測定月を選んでください。', 'err'); return; }
         if (!name) { setInputStatus('氏名を入力してください。', 'err'); return; }
@@ -931,7 +1157,7 @@
             clearTimeout(timer);
             cleanup();
             if (res && res.ok) {
-                setInputStatus('✅ 保存しました（' + month + '／' + name + '）。閲覧画面への反映には少し時間がかかる場合があります。', 'ok');
+                setInputStatus('保存しました（' + month + '／' + name + '）。閲覧画面への反映には少し時間がかかる場合があります。', 'ok');
                 document.querySelectorAll('#input-fields [data-event]').forEach(f => f.value = '');
                 loadData();
             } else if (res && res.code === 'duplicate') {
@@ -960,6 +1186,118 @@
         document.body.appendChild(script);
     }
 
+
+    // ===== 管理画面（選手名簿） =====
+    let adminPassword = '';
+
+    function initAdmin() {
+        const saved = localStorage.getItem('pitchers_admin_password');
+        if (saved) document.getElementById('admin-password').value = saved;
+    }
+
+    function setAdminStatus(text, cls) {
+        const el = document.getElementById('admin-status');
+        el.textContent = text;
+        el.className = 'input-status ' + (cls || '');
+    }
+
+    function adminRequest(op, name, onDone) {
+        gasJsonp('admin', { password: adminPassword, op: op, name: name || '' }, (res, err) => {
+            if (err || !res) {
+                setAdminStatus('通信に失敗しました。時間をおいて再試行してください。', 'err');
+                onDone(false);
+                return;
+            }
+            if (!res.ok) {
+                if (res.code === 'password') {
+                    localStorage.removeItem('pitchers_admin_password');
+                    setAdminStatus('パスワードが違います。', 'err');
+                } else {
+                    setAdminStatus(res.message || 'エラーが発生しました。', 'err');
+                }
+                onDone(false);
+                return;
+            }
+            renderRoster(res.players || []);
+            onDone(true);
+        });
+    }
+
+    function openAdmin() {
+        const pw = document.getElementById('admin-password').value;
+        if (!pw) { setAdminStatus('パスワードを入力してください。', 'err'); return; }
+        adminPassword = pw;
+        const btn = document.getElementById('admin-open-btn');
+        btn.disabled = true;
+        btn.textContent = '確認中…';
+        setAdminStatus('名簿を読み込んでいます…', '');
+        adminRequest('list', '', (ok) => {
+            btn.disabled = false;
+            btn.textContent = '開く';
+            if (ok) {
+                localStorage.setItem('pitchers_admin_password', adminPassword);
+                document.getElementById('admin-panel').style.display = 'block';
+                setAdminStatus('', '');
+            }
+        });
+    }
+
+    function renderRoster(players) {
+        document.getElementById('admin-count').textContent = '（' + players.length + '名）';
+        const list = document.getElementById('admin-roster-list');
+        list.innerHTML = '';
+        if (players.length === 0) {
+            const li = document.createElement('li');
+            li.className = 'roster-empty';
+            li.textContent = '登録選手がいません。上の欄から追加してください。';
+            list.appendChild(li);
+            return;
+        }
+        players.forEach((name, idx) => {
+            const li = document.createElement('li');
+            const left = document.createElement('span');
+            const num = document.createElement('span');
+            num.className = 'roster-num';
+            num.textContent = String(idx + 1).padStart(2, '0');
+            left.appendChild(num);
+            left.appendChild(document.createTextNode(name));
+            const del = document.createElement('button');
+            del.className = 'roster-delete-btn';
+            del.textContent = '削除';
+            del.onclick = () => adminDeletePlayer(name, del);
+            li.appendChild(left);
+            li.appendChild(del);
+            list.appendChild(li);
+        });
+    }
+
+    function adminAddPlayer() {
+        const input = document.getElementById('admin-new-name');
+        const name = input.value.trim();
+        if (!name) { setAdminStatus('追加する氏名を入力してください。', 'err'); return; }
+        const btn = document.getElementById('admin-add-btn');
+        btn.disabled = true;
+        adminRequest('add', name, (ok) => {
+            btn.disabled = false;
+            if (ok) {
+                input.value = '';
+                setAdminStatus(name + ' を名簿に追加しました。', 'ok');
+            }
+        });
+    }
+
+    function adminDeletePlayer(name, btn) {
+        if (!confirm(name + ' を名簿から削除しますか？\n過去の測定記録は消えません。')) return;
+        btn.disabled = true;
+        adminRequest('delete', name, (ok) => {
+            if (ok) {
+                setAdminStatus(name + ' を名簿から削除しました。', 'ok');
+            } else {
+                btn.disabled = false;
+            }
+        });
+    }
+
     function switchView(viewId) {
         document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
         document.getElementById('view-' + viewId).classList.add('active');
@@ -970,6 +1308,7 @@
         } else {
             homeBtn.style.display = 'block';
             if (viewId === 'input') initInputForm();
+            if (viewId === 'admin') initAdmin();
             if (viewId === 'personal') updatePersonalView();
             if (viewId === 'compare') updateCompareView();
             if (viewId === 'print') updatePrintView();
@@ -1243,9 +1582,9 @@
         const speedDisplay = document.getElementById('estimated-pitch-speed');
         if (avgScore !== null) {
             const estimatedSpeed = estimatePitchSpeed(avgScore);
-            speedDisplay.innerHTML = `⚾ 予想球速: <span style="font-size:1.8rem; margin-left:5px;">${estimatedSpeed}</span> <span style="font-size:1rem;">km/h</span> <span style="font-size:0.9rem; color:#666; font-weight:normal; margin-left:10px;">(基準平均点: ${avgScore.toFixed(2)})</span>`;
+            speedDisplay.innerHTML = `予想球速: <span style="font-size:1.8rem; margin-left:5px;">${estimatedSpeed}</span> <span style="font-size:1rem;">km/h</span> <span style="font-size:0.9rem; color:#93a7c9; font-weight:normal; margin-left:10px;">(基準平均点: ${avgScore.toFixed(2)})</span>`;
         } else {
-            speedDisplay.innerHTML = `⚾ 予想球速: -- km/h`;
+            speedDisplay.innerHTML = `予想球速: -- km/h`;
         }
 
         const groups = Object.keys(eventGroups);
@@ -1254,9 +1593,9 @@
         const radarDatasets = [{
             label: `${player} (${radarMonth})`,
             data: radarData,
-            backgroundColor: 'rgba(0, 136, 204, 0.2)',
-            borderColor: '#0088cc',
-            pointBackgroundColor: '#0088cc',
+            backgroundColor: 'rgba(200, 243, 29, 0.18)',
+            borderColor: '#c8f31d',
+            pointBackgroundColor: '#c8f31d',
             pointRadius: 4,
             borderWidth: 2
         }];
@@ -1286,14 +1625,14 @@
                 scales: {
                     r: {
                         min: 0, max: 6, ticks: { stepSize: 1, backdropColor: 'transparent' },
-                        grid: { color: '#e6f2f8' }, angleLines: { color: '#e6f2f8' },
-                        pointLabels: { font: { size: 12, weight: 'bold' }, color: '#333' }
+                        grid: { color: 'rgba(147,167,201,0.25)' }, angleLines: { color: 'rgba(147,167,201,0.25)' },
+                        pointLabels: { font: { size: 12, weight: 'bold' }, color: '#eef4ff' }
                     }
                 },
                 plugins: {
                     legend: { position: 'bottom' },
                     datalabels: {
-                        color: function(context) { return context.dataset.label.includes('【目標】') ? '#666' : '#0088cc'; },
+                        color: function(context) { return context.dataset.label.includes('【目標】') ? '#93a7c9' : '#c8f31d'; },
                         font: { weight: 'bold' },
                         formatter: (v, ctx) => {
                             if (ctx.dataset.label.includes('【目標】')) return '';
@@ -1314,7 +1653,7 @@
         const lineDatasets = [{
             label: player,
             data: lineData,
-            borderColor: '#0088cc', backgroundColor: 'rgba(0,136,204,0.1)',
+            borderColor: '#c8f31d', backgroundColor: 'rgba(200,243,29,0.10)',
             borderWidth: 3, pointRadius: 6, tension: 0, spanGaps: true
         }];
 
@@ -1356,14 +1695,14 @@
                     annotation: { annotations: lineAnnotations },
                     datalabels: {
                         align: 'top', anchor: 'end',
-                        color: '#0088cc', font: { weight: 'bold', size: 12 },
+                        color: '#c8f31d', font: { weight: 'bold', size: 12 },
                         formatter: v => v !== null ? v + unit : ''
                     }
                 },
                 scales: {
-                    x: { grid: { color: '#e6f2f8' } },
+                    x: { grid: { color: 'rgba(147,167,201,0.18)' } },
                     y: {
-                        grid: { color: '#e6f2f8' },
+                        grid: { color: 'rgba(147,167,201,0.18)' },
                         reverse: isLower,
                         type: isCategory ? 'category' : 'linear',
                         labels: isCategory ? criteria[eventName].ranks : undefined,
@@ -1456,9 +1795,9 @@
                     }
                 },
                 scales: {
-                    x: { grid: { color: '#e6f2f8' } },
+                    x: { grid: { color: 'rgba(147,167,201,0.18)' } },
                     y: {
-                        grid: { color: '#e6f2f8' },
+                        grid: { color: 'rgba(147,167,201,0.18)' },
                         reverse: isLower,
                         type: isCategory ? 'category' : 'linear',
                         labels: isCategory ? criteria[eventName].ranks : undefined,
@@ -1482,9 +1821,9 @@
         const speedDisplay = document.getElementById('print-meta-speed');
         if (avgScore !== null) {
             const estimatedSpeed = estimatePitchSpeed(avgScore);
-            speedDisplay.innerHTML = `⚾ 予想球速: <b>${estimatedSpeed}</b> km/h (平均点: ${avgScore.toFixed(2)})`;
+            speedDisplay.innerHTML = `予想球速: <b>${estimatedSpeed}</b> km/h (平均点: ${avgScore.toFixed(2)})`;
         } else {
-            speedDisplay.innerHTML = `⚾ 予想球速: -- km/h`;
+            speedDisplay.innerHTML = `予想球速: -- km/h`;
         }
 
         const groups = Object.keys(eventGroups);
@@ -1498,8 +1837,8 @@
                 datasets: [{
                     label: '点数',
                     data: radarData,
-                    backgroundColor: 'rgba(0, 136, 204, 0.2)',
-                    borderColor: '#0088cc', pointBackgroundColor: '#0088cc',
+                    backgroundColor: 'rgba(13, 27, 51, 0.15)',
+                    borderColor: '#0d1b33', pointBackgroundColor: '#0d1b33',
                     pointRadius: 3, borderWidth: 2
                 }]
             },
@@ -1508,14 +1847,14 @@
                 scales: {
                     r: {
                         min: 0, max: 6, ticks: { stepSize: 1, display: false }, 
-                        grid: { color: '#e6f2f8' }, angleLines: { color: '#e6f2f8' },
+                        grid: { color: '#d7e0ee' }, angleLines: { color: '#d7e0ee' },
                         pointLabels: { font: { size: 10, weight: 'bold' }, color: '#333' }
                     }
                 },
                 plugins: {
                     legend: { display: false },
                     datalabels: {
-                        color: '#0088cc', font: { weight: 'bold', size: 10 },
+                        color: '#0d1b33', font: { weight: 'bold', size: 10 },
                         formatter: v => v > 0 ? (Math.round(v*10)/10) : ''
                     }
                 }
@@ -1560,14 +1899,14 @@
                 responsive: true, maintainAspectRatio: false,
                 layout: { padding: { top: 15 } },
                 plugins: {
-                    legend: { position: 'top', labels: { boxWidth: 12, font: { size: 10 } } },
+                    legend: { position: 'top', labels: { boxWidth: 12, font: { size: 10 }, color: '#333' } },
                     datalabels: {
                         display: false 
                     }
                 },
                 scales: {
-                    x: { grid: { color: '#e6f2f8' }, ticks: { font: { size: 10 } } },
-                    y: { min: 0, max: 6.5, grid: { color: '#e6f2f8' }, ticks: { stepSize: 1, font: { size: 10 } } }
+                    x: { grid: { color: '#e3eaf4' }, ticks: { font: { size: 10 }, color: '#444' } },
+                    y: { min: 0, max: 6.5, grid: { color: '#e3eaf4' }, ticks: { stepSize: 1, font: { size: 10 }, color: '#444' } }
                 }
             }
         });
@@ -1597,7 +1936,7 @@
                     tdGroup.rowSpan = events.length;
                     tdGroup.textContent = g.replace('分野','');
                     tdGroup.style.fontWeight = 'bold';
-                    tdGroup.style.backgroundColor = '#fdfdfd';
+                    tdGroup.style.backgroundColor = '#f4f7fb';
                     tr.appendChild(tdGroup);
                 }
                 
@@ -1614,8 +1953,8 @@
                 const tdScore = document.createElement('td');
                 tdScore.textContent = score !== null ? score : "-";
                 if(score !== null) {
-                    if(score >= 5) tdScore.style.color = '#ff5555';
-                    else if(score <= 2) tdScore.style.color = '#0088cc';
+                    if(score >= 5) tdScore.style.color = '#d32f2f';
+                    else if(score <= 2) tdScore.style.color = '#0d47a1';
                 }
                 tdScore.style.fontWeight = 'bold';
                 tr.appendChild(tdScore);
