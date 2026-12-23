@@ -666,8 +666,8 @@
         .print-meta { display: flex; gap: 18px; align-items: center; font-size: 1.05rem; font-weight: bold; flex-wrap: wrap; }
         .print-charts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-bottom: 16px; }
         .print-chart-box { border: 1px solid #d7e0ee; border-radius: 8px; padding: 6px; background-color: #fafcfe; min-width: 0; }
-        .print-chart-box h4 { margin: 0 0 8px; color: #222; font-size: 0.95rem; border-bottom: 1px dashed #d7e0ee; padding-bottom: 5px; }
-        .canvas-holder { position: relative; height: 340px; width: 100%; }
+        .print-chart-box h4 { margin: 0 0 2px; display:flex; justify-content:space-between; align-items:center; gap:8px; color: #222; font-size: 0.95rem; border-bottom: 1px dashed #d7e0ee; padding-bottom: 5px; }
+        .canvas-holder { position: relative; height: 420px; width: 100%; }
         .print-table-section { margin-bottom: 16px; }
         .print-table-section h4, .print-advice-section h4 { margin: 0 0 8px; font-size: 0.95rem; border-bottom: 1px dashed #d7e0ee; padding-bottom: 5px; color: #222; }
         .print-tables-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -1046,7 +1046,7 @@
             .print-charts { grid-template-columns: 1fr 1fr !important; gap: 3mm; margin-bottom: 3mm; }
             .print-chart-box { padding: 2mm; }
             .print-chart-box h4 { font-size: 9pt; margin-bottom: 1mm; padding-bottom: 1mm; }
-            .canvas-holder { height: 58mm; }
+            .canvas-holder { height: 64mm; }
             .print-table-section { margin-bottom: 3mm; }
             .print-table-section h4 { font-size: 9.5pt; margin-bottom: 1mm; padding-bottom: 1mm; }
             .print-tables-grid { grid-template-columns: 1fr 1fr !important; gap: 3mm; }
@@ -1401,7 +1401,7 @@
                         </div>
                     </div>
                     <div class="print-chart-box">
-                        <h4>総合評価の推移（カテゴリ別平均点）</h4>
+                        <h4>総合評価の推移（カテゴリ別平均点）<span id="print-trend-target-label"></span></h4>
                         <div class="canvas-holder">
                             <canvas id="printGroupLineChart"></canvas>
                         </div>
@@ -2873,6 +2873,14 @@
         renderPersonalCategoryCards(player, radarMonth);
         renderPersonalBestCard(player);
 
+        const trendLabel = document.getElementById('print-trend-target-label');
+        if (trendLabel) {
+            trendLabel.textContent = printLines.length ? printLines.join('・') : '';
+            trendLabel.style.color = printLines.length
+                ? (personalLineColors[printLines[0]] || '#c62828') : '';
+            trendLabel.style.fontWeight = '900';
+            trendLabel.style.whiteSpace = 'nowrap';
+        }
         const groups = Object.keys(eventGroups);
         const radarData = groups.map(g => getGroupAvgScore(player, radarMonth, g) || 0);
 
@@ -2905,9 +2913,10 @@
         if(radarChartInst) radarChartInst.destroy();
         radarChartInst = new Chart(document.getElementById('radarChart').getContext('2d'), {
             type: 'radar',
-            data: { labels: groups.map(g => g.replace('分野', '')), datasets: radarDatasets },
+            data: { labels: groups.map(g => ({ '上半身柔軟': '上半身', '下半身柔軟': '下半身' }[g] || g)), datasets: radarDatasets },
             options: {
                 responsive: true, maintainAspectRatio: false,
+                layout: { padding: 0 },
                 scales: {
                     r: {
                         min: 0, max: 6, ticks: { stepSize: 1, backdropColor: 'transparent' },
@@ -3119,6 +3128,14 @@
         document.getElementById('print-meta-target').textContent =
             targetLineFor(player) + 'キロライン' + (playerTargets[player] ? '' : '（未設定）');
 
+        const trendLabel = document.getElementById('print-trend-target-label');
+        if (trendLabel) {
+            trendLabel.textContent = printLines.length ? printLines.join('・') : '';
+            trendLabel.style.color = printLines.length
+                ? (personalLineColors[printLines[0]] || '#c62828') : '';
+            trendLabel.style.fontWeight = '900';
+            trendLabel.style.whiteSpace = 'nowrap';
+        }
         const groups = Object.keys(eventGroups);
         const radarData = groups.map(g => getGroupAvgScore(player, month, g) || 0);
 
@@ -3146,16 +3163,17 @@
         printRadarChartInst = new Chart(document.getElementById('printRadarChart').getContext('2d'), {
             type: 'radar',
             data: {
-                labels: groups.map(g => g.replace('分野', '')),
+                labels: groups.map(g => ({ '上半身柔軟': '上半身', '下半身柔軟': '下半身' }[g] || g)),
                 datasets: printRadarDatasets
             },
             options: {
                 responsive: true, maintainAspectRatio: false,
+                layout: { padding: 0 },
                 scales: {
                     r: {
                         min: 0, max: 6, ticks: { stepSize: 1, display: false }, 
                         grid: { color: '#d7e0ee' }, angleLines: { color: '#d7e0ee' },
-                        pointLabels: { font: { size: 11, weight: 'bold' }, color: '#333' }
+                        pointLabels: { font: { size: 11, weight: 'bold' }, color: '#333', padding: 2, centerPointLabels: true }
                     }
                 },
                 plugins: {
@@ -3168,12 +3186,7 @@
                             return v > 0 ? (Math.round(v*10)/10).toFixed(1) : '';
                         }
                     },
-                    legend: {
-                        display: printLines.length > 0,
-                        position: 'bottom',
-                        labels: { boxWidth: 10, font: { size: 9 }, color: '#333',
-                            filter: item => item.text.includes('【目標】') }
-                    }
+                    legend: { display: false }
                 }
             }
         });
@@ -3216,7 +3229,7 @@
             },
             options: {
                 responsive: true, maintainAspectRatio: false,
-                layout: { padding: { top: 6, right: 92 } },
+                layout: { padding: { top: 6, right: 8 } },
                 plugins: {
                     legend: { position: 'top', labels: { boxWidth: 10, font: { size: 9 }, color: '#333' } },
                     annotation: { clip: false, annotations: Object.fromEntries(printLines.map((l, idx) => ['printLine' + idx, {
@@ -3227,16 +3240,7 @@
                         borderColor: personalLineColors[l] || 'rgba(255, 85, 85, 0.7)',
                         borderWidth: 2,
                         borderDash: [5, 5],
-                        label: {
-                            display: true,
-                            content: l,
-                            position: 'end',
-                            xAdjust: 48,
-                            backgroundColor: personalLineColors[l] || 'rgba(255, 85, 85, 0.8)',
-                            color: '#ffffff',
-                            font: { size: 8, weight: 'bold' },
-                            padding: 2
-                        }
+                        label: { display: false }
                     }])) },
                     datalabels: { display: false }
                 },
