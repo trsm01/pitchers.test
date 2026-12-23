@@ -2,6 +2,7 @@
 // このスプレッドシートに紐付けた Apps Script として設置し、
 // ウェブアプリ（実行ユーザー：自分／アクセスできるユーザー：全員）としてデプロイする。
 
+var SPREADSHEET_ID = "17ftU8aJBh_cvGESaqN4E9NaJWKYRLsgJWrF_TyOGg5A";
 var TARGET_SHEET_GID = 915344858;
 var PASSWORD_SHA256 = "9a205daf923be09eb8a0e882cc0fc017e8e29871c9f522bc36637fd215325d02";
 var EVENT_COLUMNS = [
@@ -134,7 +135,7 @@ function submitRecord_(payload) {
 }
 
 function getTargetSheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   var sheets = ss.getSheets();
   for (var i = 0; i < sheets.length; i++) {
     if (sheets[i].getSheetId() === TARGET_SHEET_GID) return sheets[i];
