@@ -1462,8 +1462,16 @@
     function eventLabel(eventName) {
         return eventDisplayNames[eventName] || eventName;
     }
+    // 測定なし判定：空欄と、数値系種目の0は測定結果なしとして扱う
+    function isMeasured(eventName, value) {
+        if (value === null || value === undefined || String(value).trim() === "") return false;
+        const crit = criteria[eventName];
+        if (crit && crit.type === 'category') return crit.ranks.includes(value);
+        const num = parseFloat(value);
+        return !isNaN(num) && num !== 0;
+    }
     function formatRecord(eventName, value) {
-        if (value === null || value === undefined || value === "") return "-";
+        if (!isMeasured(eventName, value)) return "-";
         return value + (eventUnits[eventName] || "");
     }
     function rowFor(playerName, month) {
@@ -1481,7 +1489,7 @@
         let best = null;
         allData.filter(d => d['氏名'] === playerName && d['測定月']).forEach(row => {
             const value = row[eventName];
-            if (value === null || value === undefined || value === "") return;
+            if (!isMeasured(eventName, value)) return;
             let rank;
             if (crit && crit.type === 'category') {
                 rank = crit.ranks.indexOf(value);
@@ -2260,7 +2268,7 @@
     }
 
     function calculateScore(eventName, value) {
-        if (!value) return null;
+        if (!isMeasured(eventName, value)) return null;
         const crit = criteria[eventName];
         if (!crit) return null;
 
@@ -2328,10 +2336,8 @@
                 }
             } else {
                 const val = row[eventSelectVal];
-                if (val !== undefined && val !== "") {
-                    return criteria[eventSelectVal]?.type === 'category' ? val : parseFloat(val);
-                }
-                return null;
+                if (!isMeasured(eventSelectVal, val)) return null;
+                return criteria[eventSelectVal]?.type === 'category' ? val : parseFloat(val);
             }
         });
     }
@@ -2761,7 +2767,7 @@
                     y: {
                         grid: scoreGrid(groupMode),
                         ticks: scoreTicks(groupMode),
-                        reverse: isLower,
+                        reverse: isLower || isCategory,
                         min: groupMode ? 0 : undefined,
                         max: groupMode ? 6.5 : undefined,
                         type: isCategory ? 'category' : 'linear',
@@ -2851,7 +2857,7 @@
                     y: {
                         grid: scoreGrid(isScoreMode),
                         ticks: scoreTicks(isScoreMode),
-                        reverse: isLower,
+                        reverse: isLower || isCategory,
                         type: isCategory ? 'category' : 'linear',
                         labels: isCategory ? criteria[eventName].ranks : undefined,
                         title: { display: unit !== "", text: `単位：${unit}`, font: { size: 12 } }
