@@ -1,0 +1,182 @@
+// 庄和高校野球部投手陣 体力測定：サイト内入力フォーム → スプレッドシート保存用
+// このスプレッドシートに紐付けた Apps Script として設置し、
+// ウェブアプリ（実行ユーザー：自分／アクセスできるユーザー：全員）としてデプロイする。
+
+var TARGET_SHEET_GID = 915344858;
+var PASSWORD_SHA256 = "9a205daf923be09eb8a0e882cc0fc017e8e29871c9f522bc36637fd215325d02";
+var EVENT_COLUMNS = [
+  "除脂肪指数", "垂直跳び", "三段跳び", "5kgMB", "DL 速度",
+  "BSQ", "BP", "KWテスト", "10m", "30m",
+  "ブリッジ", "90:90", "開脚", "股関節外旋", "立位前屈",
+  "足首", "胸郭回旋", "広背筋"
+];
+var CATEGORY_VALUES = {
+  "KWテスト": ["支持あり困難", "支持あり不可", "支持あり可能", "支持なし可能"],
+  "ブリッジ": ["×", "△", "〇", "◎"],
+  "90:90": ["×", "△", "〇", "◎"],
+  "開脚": ["×", "△", "〇", "◎"],
+  "股関節外旋": ["×", "△", "〇", "◎"],
+  "立位前屈": ["×", "△", "〇", "◎"],
+  "足首": ["×", "△", "〇", "◎"],
+  "胸郭回旋": ["×", "△", "〇", "◎"],
+  "広背筋": ["×", "△", "〇", "◎"]
+};
+
+function doGet(e) {
+  var callback = (e && e.parameter && e.parameter.callback) || "";
+  var result;
+  try {
+    if (!e || !e.parameter || e.parameter.action !== "submit") {
+      result = { ok: true, message: "pitchers.test input endpoint" };
+    } else {
+      result = submitRecord_(JSON.parse(e.parameter.data || "{}"));
+    }
+  } catch (err) {
+    result = { ok: false, code: "error", message: String(err && err.message || err) };
+  }
+  var json = JSON.stringify(result);
+  var body = callback ? callback + "(" + json + ");" : json;
+  return ContentService
+    .createTextOutput(body)
+    .setMimeType(callback ? ContentService.MimeType.JAVASCRIPT : ContentService.MimeType.JSON);
+}
+
+function submitRecord_(payload) {
+  if (sha256Hex_(String(payload.password || "")) !== PASSWORD_SHA256) {
+    return { ok: false, code: "password", message: "パスワードが違います" };
+  }
+  var month = String(payload.month || "").trim();
+  var name = String(payload.name || "").trim();
+  if (!/^\d{4}-\d{2}$/.test(month)) {
+    return { ok: false, code: "validation", message: "測定月の形式が不正です" };
+  }
+  if (!name || name.length > 50) {
+    return { ok: false, code: "validation", message: "氏名が不正です" };
+  }
+
+  var values = payload.values || {};
+  var rowValues = {};
+  var filled = 0;
+  for (var i = 0; i < EVENT_COLUMNS.length; i++) {
+    var col = EVENT_COLUMNS[i];
+    var raw = values[col];
+    if (raw === undefined || raw === null || String(raw).trim() === "") {
+      rowValues[col] = "";
+      continue;
+    }
+    filled++;
+    if (CATEGORY_VALUES[col]) {
+      var cat = String(raw).trim();
+      if (CATEGORY_VALUES[col].indexOf(cat) === -1) {
+        return { ok: false, code: "validation", message: col + " の値が不正です" };
+      }
+      rowValues[col] = cat;
+    } else {
+      var num = Number(String(raw).replace(/[０-９．]/g, function (s) {
+        return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
+      }));
+      if (!isFinite(num) || num < 0 || num > 10000) {
+        return { ok: false, code: "validation", message: col + " の数値が不正です" };
+      }
+      rowValues[col] = num;
+    }
+  }
+  if (filled === 0) {
+    return { ok: false, code: "validation", message: "入力された種目がありません" };
+  }
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var sheet = getTargetSheet_();
+    var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0]
+      .map(function (h) { return normalizeHeader_(h); });
+    var colIndex = {};
+    headers.forEach(function (h, idx) { colIndex[h] = idx; });
+
+    var required = ["タイムスタンプ", "測定月", "氏名"].concat(EVENT_COLUMNS);
+    for (var r = 0; r < required.length; r++) {
+      if (colIndex[required[r]] === undefined) {
+        return { ok: false, code: "sheet", message: "シートに列がありません：" + required[r] };
+      }
+    }
+
+    var data = sheet.getDataRange().getValues();
+    var monthCol = colIndex["測定月"];
+    var nameCol = colIndex["氏名"];
+    var existingRow = -1;
+    for (var d = 1; d < data.length; d++) {
+      if (normalizeMonth_(data[d][monthCol]) === month &&
+          String(data[d][nameCol]).trim() === name) {
+        existingRow = d + 1;
+        break;
+      }
+    }
+    if (existingRow !== -1 && !payload.overwrite) {
+      return { ok: false, code: "duplicate", message: "同じ選手・測定月の記録があります" };
+    }
+
+    var row = new Array(headers.length).fill("");
+    row[colIndex["タイムスタンプ"]] = new Date();
+    row[colIndex["測定月"]] = month;
+    row[colIndex["氏名"]] = name;
+    EVENT_COLUMNS.forEach(function (col) { row[colIndex[col]] = rowValues[col]; });
+
+    if (existingRow !== -1) {
+      sheet.getRange(existingRow, 1, 1, headers.length).setValues([row]);
+      return { ok: true, mode: "overwrite", row: existingRow };
+    }
+    sheet.appendRow(row);
+    return { ok: true, mode: "append", row: sheet.getLastRow() };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function getTargetSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheets = ss.getSheets();
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].getSheetId() === TARGET_SHEET_GID) return sheets[i];
+  }
+  for (var j = 0; j < sheets.length; j++) {
+    var headers = sheets[j].getRange(1, 1, 1, Math.max(1, sheets[j].getLastColumn()))
+      .getValues()[0].map(function (h) { return normalizeHeader_(h); });
+    if (headers.indexOf("測定月") !== -1 && headers.indexOf("氏名") !== -1 &&
+        headers.indexOf("除脂肪指数") !== -1) {
+      return sheets[j];
+    }
+  }
+  throw new Error("対象シートが見つかりません");
+}
+
+function normalizeHeader_(header) {
+  var h = String(header || "").trim().replace(/[Ａ-Ｚａ-ｚ０-９．：ｍ]/g, function (s) {
+    return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
+  });
+  if (h.indexOf("10m") !== -1) return "10m";
+  if (h.indexOf("30m") !== -1) return "30m";
+  if (h.indexOf("5kg") !== -1) return "5kgMB";
+  if (h.indexOf("DL") !== -1) return "DL 速度";
+  return h;
+}
+
+function normalizeMonth_(value) {
+  if (value instanceof Date) {
+    return Utilities.formatDate(value, "Asia/Tokyo", "yyyy-MM");
+  }
+  var parts = String(value || "").trim().split(/[-\/]/);
+  if (parts.length >= 2) {
+    return parts[0] + "-" + ("0" + parts[1]).slice(-2);
+  }
+  return String(value || "").trim();
+}
+
+function sha256Hex_(text) {
+  var bytes = Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8);
+  return bytes.map(function (b) {
+    var v = (b + 256) % 256;
+    return ("0" + v.toString(16)).slice(-2);
+  }).join("");
+}

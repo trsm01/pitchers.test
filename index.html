@@ -430,6 +430,22 @@
             font-weight: bold;
         }
 
+
+        /* 記録入力フォーム */
+        .input-form { max-width: 860px; margin: 0 auto; }
+        .input-section { background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,136,204,0.1); }
+        .input-section h3 { margin-top: 0; color: var(--accent-hover); border-bottom: 2px solid var(--border-color); padding-bottom: 8px; }
+        .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+        .input-item { display: flex; flex-direction: column; }
+        .input-item input, .input-item select { background: #fff; color: var(--text-main); border: 1px solid #ccc; padding: 12px; border-radius: 4px; font-size: 1.05rem; outline: none; width: 100%; box-sizing: border-box; }
+        .input-note { color: var(--text-sub); font-size: 0.9rem; line-height: 1.6; }
+        .submit-btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 16px; border-radius: 8px; font-size: 1.15rem; font-weight: bold; cursor: pointer; }
+        .submit-btn:hover { background: var(--accent-hover); }
+        .submit-btn:disabled { background: #999; cursor: wait; }
+        .input-status { text-align: center; font-weight: bold; margin: 16px 0; min-height: 1.5em; line-height: 1.6; }
+        .input-status.ok { color: #1a7f37; }
+        .input-status.err { color: #d32f2f; }
+
         @media print {
             body {
                 background-color: #fff !important;
@@ -496,6 +512,43 @@
                     <h2>🖨️ 個票の印刷</h2>
                     <p>選手と測定月を指定し、分析チャート、<br>分野別の推移折れ線グラフ、全記録をまとめた<br>A4サイズの個票を印刷・PDF保存します。</p>
                 </div>
+
+                <div class="menu-card" onclick="switchView('input')">
+                    <h2>✏️ 記録を入力</h2>
+                    <p>測定結果をこのサイトから直接入力し、<br>スプレッドシートへ保存します。</p>
+                </div>
+            </div>
+        </div>
+
+
+        <div id="view-input" class="view">
+            <div class="input-form">
+                <h3 class="section-title">✏️ 体力測定 記録入力</h3>
+                <div class="input-section">
+                    <h3>基本情報</h3>
+                    <div class="input-grid">
+                        <div class="input-item">
+                            <label>測定月 *</label>
+                            <input type="month" id="input-month">
+                        </div>
+                        <div class="input-item">
+                            <label>氏名 *</label>
+                            <select id="input-player" onchange="toggleNewPlayer()"></select>
+                        </div>
+                        <div class="input-item" id="input-new-player-wrap" style="display:none;">
+                            <label>新しい選手の氏名 *</label>
+                            <input type="text" id="input-new-player" placeholder="例：山田 太郎" autocomplete="off">
+                        </div>
+                        <div class="input-item">
+                            <label>入力パスワード *</label>
+                            <input type="password" id="input-password" autocomplete="current-password">
+                        </div>
+                    </div>
+                    <p class="input-note">未測定の種目は空欄のまま送信できます。同じ選手・同じ測定月の記録が既にある場合は、送信時に上書きするか確認します。パスワードはこの端末に保存され、次回から入力不要です。</p>
+                </div>
+                <div id="input-fields"></div>
+                <button class="submit-btn" id="input-submit" onclick="submitRecord(false)">この内容で送信する</button>
+                <div class="input-status" id="input-status"></div>
             </div>
         </div>
 
@@ -677,6 +730,7 @@
 <script>
     // ==========================================
     // 【設定】ここにスプレッドシートの公開CSV URLを貼り付けてください
+    const GAS_ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbxfY0ZJrFZlL1kOjbxQ6hVB4t2p9BDakQAHrm89GrbI8Ty_UgdfJqDIP807k5ATkvmq/exec";
     const TARGET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTHBqWiCTvyfovUJ9i9xEKvjH9vj8zDNtbP5Nfly2WU2oinLIKuAb0SnjsGHbkkzS1fcU9Y9B-FwJe6/pub?gid=915344858&single=true&output=csv"; 
     // ==========================================
 
@@ -760,6 +814,165 @@
         loadData();
     };
 
+
+    // ===== 記録入力フォーム =====
+    let inputFormBuilt = false;
+
+    function initInputForm() {
+        const monthEl = document.getElementById('input-month');
+        if (!monthEl.value) {
+            const now = new Date();
+            monthEl.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+        }
+        const playerSel = document.getElementById('input-player');
+        const current = playerSel.value;
+        const names = [...new Set(allData.map(row => row['氏名']).filter(name => name))].sort();
+        playerSel.innerHTML = '';
+        names.forEach(name => playerSel.add(new Option(name, name)));
+        playerSel.add(new Option('＋ 新しい選手を入力', '__new__'));
+        if (current) playerSel.value = current;
+        toggleNewPlayer();
+
+        const savedPw = localStorage.getItem('pitchers_input_password');
+        if (savedPw) document.getElementById('input-password').value = savedPw;
+
+        if (inputFormBuilt) return;
+        const wrap = document.getElementById('input-fields');
+        for (const [groupName, events] of Object.entries(eventGroups)) {
+            const section = document.createElement('div');
+            section.className = 'input-section';
+            const h = document.createElement('h3');
+            h.textContent = groupName;
+            section.appendChild(h);
+            const grid = document.createElement('div');
+            grid.className = 'input-grid';
+            events.forEach(ev => {
+                const item = document.createElement('div');
+                item.className = 'input-item';
+                const label = document.createElement('label');
+                const unit = eventUnits[ev] ? '（' + eventUnits[ev] + '）' : '';
+                label.textContent = ev + unit;
+                item.appendChild(label);
+                let field;
+                if (criteria[ev].type === 'category') {
+                    field = document.createElement('select');
+                    field.add(new Option('（未入力）', ''));
+                    [...criteria[ev].ranks].reverse().forEach(v => field.add(new Option(v, v)));
+                } else {
+                    field = document.createElement('input');
+                    field.type = 'number';
+                    field.step = 'any';
+                    field.min = '0';
+                    field.inputMode = 'decimal';
+                }
+                field.id = 'input-field-' + ev;
+                field.dataset.event = ev;
+                item.appendChild(field);
+                grid.appendChild(item);
+            });
+            section.appendChild(grid);
+            wrap.appendChild(section);
+        }
+        inputFormBuilt = true;
+    }
+
+    function toggleNewPlayer() {
+        const isNew = document.getElementById('input-player').value === '__new__';
+        document.getElementById('input-new-player-wrap').style.display = isNew ? 'flex' : 'none';
+    }
+
+    function setInputStatus(text, cls) {
+        const el = document.getElementById('input-status');
+        el.textContent = text;
+        el.className = 'input-status ' + (cls || '');
+    }
+
+    function submitRecord(overwrite) {
+        const month = document.getElementById('input-month').value;
+        const playerSel = document.getElementById('input-player').value;
+        const name = playerSel === '__new__'
+            ? document.getElementById('input-new-player').value.trim()
+            : playerSel;
+        const password = document.getElementById('input-password').value;
+
+        if (!month) { setInputStatus('測定月を選んでください。', 'err'); return; }
+        if (!name) { setInputStatus('氏名を入力してください。', 'err'); return; }
+        if (!password) { setInputStatus('入力パスワードを入力してください。', 'err'); return; }
+
+        const values = {};
+        let filled = 0;
+        document.querySelectorAll('#input-fields [data-event]').forEach(field => {
+            const v = field.value.trim();
+            values[field.dataset.event] = v;
+            if (v !== '') filled++;
+        });
+        if (filled === 0) { setInputStatus('少なくとも1種目は入力してください。', 'err'); return; }
+
+        if (!overwrite && !confirm(month + '／' + name + ' の記録を送信します。よろしいですか？')) return;
+
+        const btn = document.getElementById('input-submit');
+        btn.disabled = true;
+        btn.textContent = '送信中…';
+        setInputStatus('スプレッドシートへ送信しています…', '');
+
+        const payload = { month: month, name: name, password: password, overwrite: !!overwrite, values: values };
+        const callbackName = 'gasCallback_' + Date.now();
+        const script = document.createElement('script');
+        let finished = false;
+
+        const cleanup = () => {
+            delete window[callbackName];
+            script.remove();
+            btn.disabled = false;
+            btn.textContent = 'この内容で送信する';
+        };
+
+        const timer = setTimeout(() => {
+            if (finished) return;
+            finished = true;
+            cleanup();
+            setInputStatus('送信結果を確認できませんでした。通信環境を確認し、記録が保存されているか閲覧画面で確かめてから、必要なら再送信してください。', 'err');
+        }, 30000);
+
+        window[callbackName] = (res) => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timer);
+            cleanup();
+            if (res && res.ok) {
+                localStorage.setItem('pitchers_input_password', password);
+                setInputStatus('✅ 保存しました（' + month + '／' + name + '）。閲覧画面への反映には少し時間がかかる場合があります。', 'ok');
+                document.querySelectorAll('#input-fields [data-event]').forEach(f => f.value = '');
+                loadData();
+            } else if (res && res.code === 'duplicate') {
+                if (confirm(month + '／' + name + ' の記録が既にあります。今回の内容で上書きしますか？')) {
+                    submitRecord(true);
+                } else {
+                    setInputStatus('送信を中止しました。既存の記録はそのままです。', 'err');
+                }
+            } else if (res && res.code === 'password') {
+                localStorage.removeItem('pitchers_input_password');
+                setInputStatus('パスワードが違います。確認して再送信してください。', 'err');
+            } else {
+                setInputStatus('保存できませんでした：' + ((res && res.message) || '不明なエラー'), 'err');
+            }
+        };
+
+        script.onerror = () => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timer);
+            cleanup();
+            setInputStatus('送信に失敗しました。通信環境を確認して再送信してください。', 'err');
+        };
+
+        script.src = GAS_ENDPOINT_URL
+            + '?action=submit'
+            + '&callback=' + encodeURIComponent(callbackName)
+            + '&data=' + encodeURIComponent(JSON.stringify(payload));
+        document.body.appendChild(script);
+    }
+
     function switchView(viewId) {
         document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
         document.getElementById('view-' + viewId).classList.add('active');
@@ -769,6 +982,7 @@
             homeBtn.style.display = 'none';
         } else {
             homeBtn.style.display = 'block';
+            if (viewId === 'input') initInputForm();
             if (viewId === 'personal') updatePersonalView();
             if (viewId === 'compare') updateCompareView();
             if (viewId === 'print') updatePrintView();
