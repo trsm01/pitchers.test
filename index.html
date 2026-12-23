@@ -1008,7 +1008,7 @@
 
         @page {
             size: A4 portrait;
-            margin: 10mm;
+            margin: 8mm;
         }
 
         @media print {
@@ -1040,23 +1040,27 @@
                 page-break-inside: avoid;
             }
             /* A4縦1枚に収めるための寸法指定 */
-            .print-header { padding-bottom: 0; margin-bottom: 3mm; }
-            .print-title h2 { font-size: 16pt; } .print-header-rule { margin-top: 2.5mm; } .print-overall-title { font-size: 11pt; margin-bottom: 2.5mm; }
-            .print-meta { font-size: 11pt; }
-            .print-charts { grid-template-columns: 1fr 1fr !important; gap: 4mm; margin-bottom: 4mm; }
-            .print-chart-box { padding: 3mm; }
-            .print-chart-box h4 { font-size: 10pt; margin-bottom: 2mm; padding-bottom: 1.5mm; }
-            .canvas-holder { height: 62mm; }
-            .print-table-section { margin-bottom: 4mm; }
-            .print-table-section h4 { font-size: 10.5pt; margin-bottom: 2mm; padding-bottom: 1.5mm; }
-            .print-tables-grid { grid-template-columns: 1fr 1fr !important; gap: 4mm; }
-            .print-records-table { font-size: 8pt; line-height: 1.2; table-layout: fixed; }
+            .print-header { padding-bottom: 0; margin-bottom: 2mm; }
+            .print-title h2 { font-size: 14pt; } .print-header-rule { margin-top: 1.5mm; } .print-overall-title { font-size: 10pt; margin-bottom: 1.5mm; }
+            .print-meta { font-size: 10pt; }
+            .print-charts { grid-template-columns: 1fr 1fr !important; gap: 3mm; margin-bottom: 3mm; }
+            .print-chart-box { padding: 2mm; }
+            .print-chart-box h4 { font-size: 9pt; margin-bottom: 1mm; padding-bottom: 1mm; }
+            .canvas-holder { height: 46mm; }
+            .print-table-section { margin-bottom: 3mm; }
+            .print-table-section h4 { font-size: 9.5pt; margin-bottom: 1mm; padding-bottom: 1mm; }
+            .print-tables-grid { grid-template-columns: 1fr 1fr !important; gap: 3mm; }
+            .print-records-table { font-size: 7.5pt; line-height: 1.15; table-layout: fixed; }
             .print-records-table th, .print-records-table td { white-space: nowrap; overflow-wrap: normal; }
-            .print-records-table th, .print-records-table td { padding: .85mm .7mm; overflow-wrap: anywhere; }
-            .print-advice-section { padding: 3.5mm 4mm; }
-            .print-advice-section h4 { font-size: 10.5pt; margin-bottom: 1.5mm; }
-            .print-advice-body { font-size: 9.5pt; line-height: 1.55; }
-            .print-advice-body p { margin-bottom: 1mm; }
+            .print-records-table th, .print-records-table td { padding: .55mm .6mm; overflow-wrap: anywhere; }
+            .print-advice-section { padding: 2.5mm 3mm; }
+            .print-advice-section h4 { font-size: 9.5pt; margin-bottom: 1mm; }
+            .print-advice-body { font-size: 8.5pt; line-height: 1.45; }
+            .print-advice-body p { margin-bottom: .7mm; }
+            .print-advice-body .advice-summary { grid-template-columns: repeat(3, 1fr) !important; gap: 2mm; margin-bottom: 1.5mm; }
+            .print-advice-body .advice-chip { padding: 1.2mm 2mm; border-width: 1px; }
+            .print-advice-body .advice-chip small { font-size: 6.5pt; margin-bottom: 0; }
+            .print-advice-body .advice-chip b { font-size: 8.5pt; }
             * {
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
