@@ -2471,9 +2471,11 @@
         const headlineTask = weak.length === 0
             ? "大きな弱点なし"
             : weak.map(g => groupLabel(g.group)).join('・');
-        const headlineStrength = gain
-            ? `${groupLabel(gain.group)}（向上中）`
-            : groupLabel(highest.group);
+        // 強みと呼べるのは分野平均4.0以上のみ。未満は本人内で相対的にマシなだけと示す
+        const strengthCandidate = gain ? byGroup[gain.group] : highest;
+        const headlineStrength = strengthCandidate && strengthCandidate.score >= 4
+            ? `${groupLabel(strengthCandidate.group)}${gain ? '（向上中）' : ''}`
+            : `まだなし（${groupLabel(strengthCandidate.group)}が相対的にマシ）`;
         const headlineAction = weak.length === 0
             ? "土台を伸ばし続ける"
             : weakPowerOnly
@@ -2484,14 +2486,16 @@
         // ① ポジティブな一文（向上・相対的な強み・バランス）
         if (scores.length === 1) {
             lines.push(`この月は${groupLabel(scores[0].group)}のみの記録のため、全体のバランスは次回の測定で確認すること。`);
+        } else if (gain && byGroup[gain.group] && byGroup[gain.group].score >= 4) {
+            lines.push(`前回と比べて<strong>${groupLabel(gain.group)}</strong>が向上して強みになっており、取り組みの成果が出ているため、この流れを継続すること。`);
         } else if (gain) {
-            lines.push(`前回と比べて<strong>${groupLabel(gain.group)}</strong>が向上しており、取り組みの成果が出ているため、この流れを継続すること。`);
-        } else if (spread < 0.8 && avg >= 3.5) {
+            lines.push(`前回と比べて<strong>${groupLabel(gain.group)}</strong>は向上しているが、まだ強みと呼べる水準には届いていないため、この流れを止めずに伸ばし続けること。`);
+        } else if (spread < 0.8 && avg >= 4) {
             lines.push(`分野のバランスはよく取れており、偏りの小さい状態を保ちながら全体を少しずつ底上げしていくこと。`);
-        } else if (spread >= 0.8) {
-            lines.push(`本人の中では<strong>${groupLabel(highest.group)}</strong>が相対的に高く強みになっているため、この水準を維持しながら弱い分野との差を縮めていくこと。`);
+        } else if (highest.score >= 4) {
+            lines.push(`本人の中では<strong>${groupLabel(highest.group)}</strong>が強みになっているため、この水準を維持しながら弱い分野との差を縮めていくこと。`);
         } else {
-            lines.push(`全体的にまだ伸びしろが大きいが、その中では<strong>${groupLabel(highest.group)}</strong>が相対的に高いため、ここを起点に全体を引き上げていくこと。`);
+            lines.push(`まだ強みと呼べる分野はなく、本人の中では<strong>${groupLabel(highest.group)}</strong>が相対的にマシなだけであるため、ここも含めて全体の水準を引き上げていくこと。`);
         }
 
         // ② 弱点の指摘（最大2分野）
