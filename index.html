@@ -756,12 +756,170 @@
             width: 100%;
         }
 
+
+        /* ===== チームポータル風レイアウト（全体統一） =====
+           濃紺固定ヘッダー＋淡い青灰色背景＋白い角丸カード＋赤アクセント。
+           アドバイス欄（.advice-box）は現行の見た目を維持するため個別に復元する。 */
+        :root {
+            --bg: #e8edf3;
+            --bg-deep: #dfe6ef;
+            --panel: #ffffff;
+            --panel-2: #ffffff;
+            --line: #d5dde8;
+            --text-main: #1b2a44;
+            --text-sub: #5f7089;
+            --accent: #c62828;
+            --accent-dark: #ffffff;
+            --danger: #c62828;
+            --ok: #2e7d32;
+            --navy: #0d2340;
+            --card-shadow: 0 2px 10px rgba(13, 35, 64, 0.08);
+        }
+        body {
+            background: linear-gradient(180deg, #eef2f7 0%, var(--bg) 220px, var(--bg-deep) 100%);
+            color: var(--text-main);
+        }
+        header {
+            position: sticky; top: 0; z-index: 50;
+            max-width: none; margin: 0;
+            padding: 14px max(20px, calc((100% - 1120px) / 2));
+            background: var(--navy); color: #fff;
+            box-shadow: 0 2px 12px rgba(13, 35, 64, 0.25);
+        }
+        .brand .brand-en { background: transparent; padding: 0; margin-left: 0; color: #ff8a80; }
+        .brand h1 { color: #fff; }
+        .brand h1 span { color: #b9c8dd; }
+        .home-btn, .admin-btn {
+            border: 1px solid rgba(255,255,255,0.45);
+            background: rgba(255,255,255,0.10); color: #fff;
+        }
+        .home-btn { border-color: #ff8a80; color: #ffcdd2; }
+        .admin-btn { color: #dbe5f2; }
+        .admin-btn:hover, .home-btn:hover { background: rgba(255,255,255,0.22); }
+        .container { max-width: 1120px; margin-top: 18px; }
+        .message { color: var(--text-sub); }
+
+        .hero {
+            background: #ffffff; border: 1px solid var(--line);
+            border-radius: 16px; box-shadow: var(--card-shadow);
+        }
+        .hero::after { -webkit-text-stroke: 1px rgba(13,35,64,0.14); }
+        .hero .hero-en { color: var(--accent); }
+        .hero h2 { color: var(--navy); }
+        .hero p { color: var(--text-sub); }
+        .input-cta {
+            background: var(--accent); color: #fff; border-radius: 14px;
+            box-shadow: 0 8px 22px rgba(198,40,40,0.28);
+        }
+        .input-cta:hover { box-shadow: 0 12px 28px rgba(198,40,40,0.36); }
+
+        .menu-card {
+            background: #ffffff; border: 1px solid var(--line);
+            border-radius: 16px; box-shadow: var(--card-shadow);
+        }
+        .menu-card::before { background: var(--accent); }
+        .menu-card:hover { border-color: var(--accent); box-shadow: 0 8px 22px rgba(13,35,64,0.14); }
+        .menu-card .card-num { color: var(--accent); }
+        .menu-card .card-en { color: var(--text-sub); }
+        .menu-card h2 { color: var(--navy); }
+        .menu-card p { color: var(--text-sub); }
+
+        .page-head {
+            background: #ffffff; border: 1px solid var(--line);
+            border-radius: 16px; box-shadow: var(--card-shadow);
+            padding: 18px 22px; margin: 0 0 16px;
+        }
+        .page-head .head-en { background: transparent; padding: 0; margin-left: 0; color: var(--accent); }
+        .page-head h2 { color: var(--navy); }
+        .section-title { color: var(--navy); border-bottom-color: var(--line); }
+
+        .controls, .chart-wrapper, .input-section, .category-card, .best-card, .criteria-table-wrapper {
+            background: #ffffff; border: 1px solid var(--line);
+            border-radius: 16px; box-shadow: var(--card-shadow);
+        }
+        label { color: var(--text-sub); }
+        select, input[type="month"], input[type="text"], input[type="password"], input[type="number"] {
+            background: #ffffff; color: var(--text-main);
+            border: 1px solid #b9c6d8; color-scheme: light;
+        }
+        select:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(198,40,40,0.18); }
+        .highlight select { border-color: var(--accent); color: var(--navy); }
+
+        .checkbox-section { background: #f4f7fb; border-color: var(--line); }
+        .checkbox-section h3 { color: var(--navy); border-bottom-color: var(--line); }
+        .checkbox-label { background: #ffffff; border-color: #b9c6d8; color: var(--text-main); }
+        .checkbox-label:hover { border-color: var(--accent); }
+        .checkbox-label.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .checkbox-label.line-selected { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+        .line-toggle-btn { background: #ffffff; color: var(--text-sub); border-color: #b9c6d8; }
+        .line-toggle-btn.on { color: #fff; }
+        .line-toggle-btn[data-line="150キロライン"].on { background: #d32f2f; border-color: #d32f2f; }
+        .line-toggle-btn[data-line="140キロライン"].on { background: #ef6c00; border-color: #ef6c00; }
+        .line-toggle-btn[data-line="130キロライン"].on { background: #b8860b; border-color: #b8860b; }
+        .line-toggle-btn[data-line="125キロライン"].on { background: #1976d2; border-color: #1976d2; }
+        .line-toggle-btn[data-line="120キロライン"].on { background: #7b1fa2; border-color: #7b1fa2; }
+        .line-toggle-btn[data-line="115キロライン"].on { background: #c2185b; border-color: #c2185b; }
+
+        .criteria-table th { background: var(--navy); color: #fff; }
+        .criteria-table th:first-child { background: var(--accent); color: #fff; }
+        .criteria-table td { color: var(--text-main); }
+        .criteria-table td:first-child { background: #eef3f8; color: var(--navy); }
+        .criteria-table tr:hover td { background: #f4f7fb; }
+        .criteria-table tr.criteria-group-row td { background: #e3ebf5; color: var(--navy); }
+        .criteria-table tr.criteria-group-row:hover td { background: #e3ebf5; }
+        .criteria-table tr:hover td:first-child { background: #e3ebf5; }
+
+        .input-section h3 { color: var(--navy); border-bottom-color: var(--line); }
+        .input-section h3 .head-en { color: var(--accent); }
+        .input-note { color: var(--text-sub); }
+        .submit-btn { background: var(--accent); color: #fff; box-shadow: 0 8px 22px rgba(198,40,40,0.25); }
+        .submit-btn:disabled { background: #b9c6d8; color: #5f7089; }
+        .input-status.ok { color: var(--ok); }
+        .input-status.err { color: var(--danger); }
+
+        .admin-add-btn { background: var(--accent); color: #fff; }
+        .admin-add-btn:disabled { background: #b9c6d8; color: #5f7089; }
+        .roster-list li { border-bottom-color: var(--line); color: var(--text-main); }
+        .roster-num { color: var(--accent); }
+        .roster-delete-btn { color: var(--danger); border-color: rgba(198,40,40,0.55); }
+        .roster-delete-btn:hover { background: rgba(198,40,40,0.08); }
+        .roster-empty { color: var(--text-sub); }
+
+        .trend-tab-btn { background: #ffffff; color: var(--text-sub); border-color: #b9c6d8; }
+        .trend-tab-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .category-card-head { border-bottom-color: var(--line); }
+        .category-card-head h3, .best-card h3 { color: var(--navy); }
+        .avg-pill { background: #e3ebf5; color: var(--navy); border-color: #cbd8e8; }
+        .record-row, .best-row { border-bottom-color: #e3eaf2; }
+        .record-row.head { color: var(--text-sub); }
+        .record-event { color: var(--text-main); }
+        .record-value { color: var(--navy); }
+        .record-prev { color: var(--text-sub); }
+        .record-score { color: var(--accent); }
+        .best-group-title { color: var(--accent); }
+        .best-month { color: var(--text-sub); }
+
+        .print-sheet { box-shadow: var(--card-shadow); }
+        .print-btn { background: var(--accent); color: #fff; }
+
+        /* アドバイス欄は現行の見た目を維持 */
+        .advice-box {
+            background: linear-gradient(160deg, rgba(200,243,29,0.10), #0d1b33);
+            border: 1px solid rgba(200,243,29,0.45);
+            color: #eef4ff;
+        }
+        .advice-box h3 { color: #eef4ff; }
+        .advice-box h3 .head-en { color: #c8f31d; }
+        .advice-body { color: #eef4ff; }
+        .advice-body strong { color: #c8f31d; }
+
         @media (max-width: 640px) {
-            header { padding: 14px 14px 10px; flex-direction: column; align-items: stretch; gap: 10px; }
+            header { padding: 12px 14px; gap: 10px; }
             .brand .brand-en { font-size: 0.62rem; letter-spacing: 0.3em; white-space: nowrap; }
-            .brand h1 { font-size: 1.12rem; letter-spacing: 0.02em; white-space: nowrap; }
-            .brand h1 span { font-size: 0.85rem; margin-left: 6px; }
-            .header-actions { justify-content: flex-end; }
+            .brand h1 { font-size: 1rem; letter-spacing: 0.02em; white-space: nowrap; }
+            .brand h1 span { display: none; }
+            .header-actions { justify-content: flex-end; flex-shrink: 0; }
             .home-btn, .admin-btn { padding: 8px 12px; font-size: 0.8rem; }
             .container { padding: 0 12px; }
             .hero { padding: 20px 16px 16px; }
@@ -1141,7 +1299,6 @@
                         <tr><td>開脚</td><td>◎</td><td>〇</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
                         <tr><td>股関節外旋</td><td>◎</td><td>〇</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
                         <tr><td>立位前屈</td><td>◎</td><td>◎</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
-                        <tr><td>足首</td><td>◎</td><td>〇</td><td>〇</td><td>△</td><td>△</td><td>×</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -1224,8 +1381,8 @@
     // ==========================================
 
     Chart.register(ChartDataLabels);
-    Chart.defaults.color = '#c7d5ee';
-    Chart.defaults.borderColor = 'rgba(147,167,201,0.18)';
+    Chart.defaults.color = '#40536e';
+    Chart.defaults.borderColor = 'rgba(95,112,137,0.18)';
     Chart.defaults.font.family = '"Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
 
     const criteria = {
@@ -1244,7 +1401,6 @@
         "開脚": { 150: "◎", 140: "〇", 130: "〇", 125: "△", 120: "△", 115: "×", type: "category", ranks: ["×", "△", "〇", "◎"] },
         "股関節外旋": { 150: "◎", 140: "〇", 130: "〇", 125: "△", 120: "△", 115: "×", type: "category", ranks: ["×", "△", "〇", "◎"] },
         "立位前屈": { 150: "◎", 140: "◎", 130: "〇", 125: "△", 120: "△", 115: "×", type: "category", ranks: ["×", "△", "〇", "◎"] },
-        "足首": { 150: "◎", 140: "〇", 130: "〇", 125: "△", 120: "△", 115: "×", type: "category", ranks: ["×", "△", "〇", "◎"] },
         "胸郭回旋": { 150: "◎", 140: "〇", 130: "〇", 125: "△", 120: "△", 115: "×", type: "category", ranks: ["×", "△", "〇", "◎"] },
         "広背筋": { 150: "◎", 140: "◎", 130: "〇", 125: "△", 120: "△", 115: "×", type: "category", ranks: ["×", "△", "〇", "◎"] }
     };
@@ -1252,7 +1408,7 @@
     const eventUnits = {
         "除脂肪指数": "", "垂直跳び": "cm", "三段跳び": "m", "5kgMB": "m", "DL 速度": "m/s",
         "BSQ": "kg", "BP": "kg", "KWテスト": "", "10m": "秒", "30m": "秒",
-        "ブリッジ": "", "90:90": "", "開脚": "", "股関節外旋": "", "立位前屈": "", "足首": "", "胸郭回旋": "", "広背筋": ""
+        "ブリッジ": "", "90:90": "", "開脚": "", "股関節外旋": "", "立位前屈": "", "胸郭回旋": "", "広背筋": ""
     };
 
     const eventGroups = {
@@ -1261,7 +1417,7 @@
         "筋力": ["BSQ", "BP", "KWテスト"],
         "スプリント": ["10m", "30m"],
         "上半身柔軟": ["ブリッジ", "胸郭回旋", "広背筋"],
-        "下半身柔軟": ["90:90", "開脚", "股関節外旋", "立位前屈", "足首"]
+        "下半身柔軟": ["90:90", "開脚", "股関節外旋", "立位前屈"]  // 足首は表示・計算から除外（シートの列は読み込み時に無視）
     };
 
 
@@ -1387,16 +1543,16 @@
         });
     }
 
-    const palette = ['#c8f31d', '#38bdf8', '#fb923c', '#f472b6', '#a78bfa', '#34d399', '#facc15'];
+    const palette = ['#c62828', '#1565c0', '#ef6c00', '#00897b', '#7b1fa2', '#ad1457', '#558b2f'];
 
     // 個人記録の目標基準ライン（球速ラインごとの色。トグルボタンの色と対応）
     const personalLineColors = {
-        '150キロライン': '#ff5a5a',
-        '140キロライン': '#ff9f43',
-        '130キロライン': '#ffd32a',
-        '125キロライン': '#38bdf8',
-        '120キロライン': '#a78bfa',
-        '115キロライン': '#f472b6'
+        '150キロライン': '#d32f2f',
+        '140キロライン': '#ef6c00',
+        '130キロライン': '#b8860b',
+        '125キロライン': '#1976d2',
+        '120キロライン': '#7b1fa2',
+        '115キロライン': '#c2185b'
     };
 
     // 選手に記録がある測定月（昇順）
@@ -2279,9 +2435,9 @@
         const radarDatasets = [{
             label: `${player} (${radarMonth})`,
             data: radarData,
-            backgroundColor: 'rgba(200, 243, 29, 0.18)',
-            borderColor: '#c8f31d',
-            pointBackgroundColor: '#c8f31d',
+            backgroundColor: 'rgba(13, 35, 64, 0.14)',
+            borderColor: '#0d2340',
+            pointBackgroundColor: '#c62828',
             pointRadius: 4,
             borderWidth: 2
         }];
@@ -2311,15 +2467,15 @@
                 scales: {
                     r: {
                         min: 0, max: 6, ticks: { stepSize: 1, backdropColor: 'transparent' },
-                        grid: { color: 'rgba(147,167,201,0.25)' }, angleLines: { color: 'rgba(147,167,201,0.25)' },
-                        pointLabels: { font: { size: 12, weight: 'bold' }, color: '#eef4ff' }
+                        grid: { color: 'rgba(95,112,137,0.25)' }, angleLines: { color: 'rgba(95,112,137,0.25)' },
+                        pointLabels: { font: { size: 12, weight: 'bold' }, color: '#1b2a44' }
                     }
                 },
                 plugins: {
                     legend: { position: 'bottom' },
                     datalabels: {
                         anchor: 'end', align: 'end', offset: 2, clamp: true,
-                        color: function(context) { return context.dataset.label.includes('【目標】') ? '#93a7c9' : '#c8f31d'; },
+                        color: function(context) { return context.dataset.label.includes('【目標】') ? '#5f7089' : '#0d2340'; },
                         font: { weight: 'bold', size: 10 },
                         formatter: (v, ctx) => {
                             if (ctx.dataset.label.includes('【目標】')) return '';
@@ -2352,7 +2508,7 @@
             : [{
                 label: player + '（' + eventLabel(eventName) + '）',
                 data: lineData,
-                borderColor: '#c8f31d', backgroundColor: 'rgba(200,243,29,0.10)',
+                borderColor: '#c62828', backgroundColor: 'rgba(198,40,40,0.08)',
                 borderWidth: 3, pointRadius: 6, tension: 0, spanGaps: true
             }];
 
@@ -2381,7 +2537,7 @@
                         content: `【目標】${l}`,
                         position: 'end',
                         backgroundColor: personalLineColors[l] || 'rgba(255, 85, 85, 0.8)',
-                        color: '#0a1428',
+                        color: '#ffffff',
                         font: { size: 10, weight: 'bold' }
                     }
                 };
@@ -2400,16 +2556,16 @@
                     annotation: { annotations: lineAnnotations },
                     datalabels: {
                         align: 'top', anchor: 'end', offset: 1, clamp: true,
-                        color: function(context) { return groupMode ? context.dataset.borderColor : '#c8f31d'; },
+                        color: function(context) { return groupMode ? context.dataset.borderColor : '#c62828'; },
                         font: { weight: 'bold', size: 10 },
                         formatter: v => v !== null && v !== undefined
                             ? (groupMode ? (Math.round(v*10)/10).toFixed(1) : v + unit) : ''
                     }
                 },
                 scales: {
-                    x: { grid: { color: 'rgba(147,167,201,0.18)' } },
+                    x: { grid: { color: 'rgba(95,112,137,0.18)' } },
                     y: {
-                        grid: { color: 'rgba(147,167,201,0.18)' },
+                        grid: { color: 'rgba(95,112,137,0.18)' },
                         reverse: isLower,
                         min: groupMode ? 0 : undefined,
                         max: groupMode ? 6.5 : undefined,
@@ -2504,9 +2660,9 @@
                     }
                 },
                 scales: {
-                    x: { grid: { color: 'rgba(147,167,201,0.18)' } },
+                    x: { grid: { color: 'rgba(95,112,137,0.18)' } },
                     y: {
-                        grid: { color: 'rgba(147,167,201,0.18)' },
+                        grid: { color: 'rgba(95,112,137,0.18)' },
                         reverse: isLower,
                         type: isCategory ? 'category' : 'linear',
                         labels: isCategory ? criteria[eventName].ranks : undefined,
