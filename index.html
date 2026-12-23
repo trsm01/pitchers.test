@@ -2481,7 +2481,7 @@
         const strengthCandidate = gain ? byGroup[gain.group] : highest;
         const headlineStrength = strengthCandidate && strengthCandidate.score >= 4
             ? `${groupLabel(strengthCandidate.group)}${gain ? '（向上中）' : ''}`
-            : `まだなし（${groupLabel(strengthCandidate.group)}も基準未満）`;
+            : `まだなし（強いていうなら${groupLabel(highest.group)}）`;
         const headlineAction = weak.length === 0
             ? "土台を伸ばし続ける"
             : weakPowerOnly
