@@ -3208,7 +3208,7 @@
             },
             options: {
                 responsive: true, maintainAspectRatio: false,
-                layout: { padding: { top: 6, right: 66 } },
+                layout: { padding: { top: 6, right: 92 } },
                 plugins: {
                     legend: { position: 'top', labels: { boxWidth: 10, font: { size: 9 }, color: '#333' } },
                     annotation: { annotations: Object.fromEntries(printLines.map((l, idx) => ['printLine' + idx, {
@@ -3222,7 +3222,7 @@
                             display: true,
                             content: l,
                             position: 'end',
-                            xAdjust: 36,
+                            xAdjust: 48,
                             backgroundColor: personalLineColors[l] || 'rgba(255, 85, 85, 0.8)',
                             color: '#ffffff',
                             font: { size: 8, weight: 'bold' },
