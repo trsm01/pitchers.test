@@ -307,8 +307,19 @@
             display: flex;
             flex-direction: column;
             flex: 1;
-            min-width: 180px;
+            min-width: 0;
         }
+
+        /* 期間選択（開始月・終了月）は常に横並びで枠内に収める */
+        .period-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            width: 100%;
+            min-width: 0;
+        }
+        .period-item { display: flex; flex-direction: column; min-width: 0; }
+        .period-item input[type="month"] { min-width: 0; max-width: 100%; }
 
         label {
             font-size: 0.82rem;
@@ -327,6 +338,8 @@
             font-size: 1.05rem;
             outline: none;
             width: 100%;
+            min-width: 0;
+            max-width: 100%;
             color-scheme: dark;
         }
 
@@ -595,7 +608,9 @@
             .input-item input, .input-item select { font-size: 1.05rem; padding: 13px 9px; }
             .print-charts { grid-template-columns: 1fr; }
             .print-sheet { padding: 18px 14px; }
-            .control-item { min-width: 140px; }
+            .control-item { min-width: 0; }
+            .period-row { gap: 8px; }
+            .period-item input[type="month"] { padding: 11px 6px; font-size: 0.95rem; }
         }
 
         @media print {
@@ -778,12 +793,17 @@
                     <h3 class="section-title">種目別 記録推移</h3>
                     <div class="control-row" style="margin-bottom: 10px;">
                         <div class="control-item">
+                            <label>種目</label>
                             <select id="personal-event" onchange="updatePersonalView()"></select>
                         </div>
-                        <div class="control-item" style="flex:0.5; min-width:120px;">
+                    </div>
+                    <div class="period-row" style="margin-bottom: 10px;">
+                        <div class="period-item">
+                            <label>開始月</label>
                             <input type="month" id="personal-start" onchange="updatePersonalView()">
                         </div>
-                        <div class="control-item" style="flex:0.5; min-width:120px;">
+                        <div class="period-item">
+                            <label>終了月</label>
                             <input type="month" id="personal-end" onchange="updatePersonalView()">
                         </div>
                     </div>
@@ -798,15 +818,17 @@
             <div class="page-head"><div class="head-en">COMPARE</div><h2>個人間記録の比較</h2></div>
             <div class="controls">
                 <div class="control-row">
-                    <div class="control-item highlight" style="flex: 2;">
+                    <div class="control-item highlight">
                         <label>確認する種目・分析</label>
                         <select id="compare-event" onchange="updateCompareView()"></select>
                     </div>
-                    <div class="control-item">
+                </div>
+                <div class="period-row" style="margin-bottom: 14px;">
+                    <div class="period-item">
                         <label>表示開始月</label>
                         <input type="month" id="compare-start" onchange="updateCompareView()">
                     </div>
-                    <div class="control-item">
+                    <div class="period-item">
                         <label>表示終了月</label>
                         <input type="month" id="compare-end" onchange="updateCompareView()">
                     </div>
@@ -1567,18 +1589,18 @@
     const POWER_MONTHS = [3, 4, 6, 7];
 
     const EVENT_HINTS = {
-        "除脂肪指数": "食事量と体重の増え方を見直して、筋肉の土台を大きくしていこう",
-        "BSQ": "下半身の筋力が伸びると、投げる力の土台が一気に上がるよ",
-        "BP": "上半身の押す力をつけて、腕の振りに負けない体幹まわりを作ろう",
-        "KWテスト": "体幹と股関節まわりの安定感を高めていこう",
-        "ブリッジ": "背中・股関節前面の柔軟性を少しずつ広げていこう",
-        "90:90": "肩まわりの可動域を広げて、腕がしなやかに振れるようにしよう",
-        "開脚": "股関節の柔軟性は下半身の力を投球に伝える要だよ",
-        "股関節外旋": "股関節の回旋の柔らかさは、踏み込みの安定につながるよ",
-        "立位前屈": "ハムストリングスの柔軟性を高めて、怪我の予防にもつなげよう",
-        "足首": "足首の柔らかさは、地面をしっかり捉える力につながるよ",
-        "胸郭回旋": "胸郭の回旋が広がると、体の開きを抑えた投げ方がしやすくなるよ",
-        "広背筋": "広背筋の柔軟性は、腕を高い位置で使えるかどうかに関わるよ"
+        "除脂肪指数": "食事量と体重の推移を見直し、筋肉量の土台を大きくすることが課題になる",
+        "BSQ": "下半身の筋力は投球の土台になるため、計画的に重量を伸ばしていくこと",
+        "BP": "上半身の押す力を高め、腕の振りに負けない体幹まわりを作ること",
+        "KWテスト": "体幹と股関節まわりの安定性を高めることが課題になる",
+        "ブリッジ": "背中と股関節前面の柔軟性を少しずつ広げていくこと",
+        "90:90": "肩まわりの可動域を広げ、腕をしなやかに振れる状態を作ること",
+        "開脚": "股関節の柔軟性は下半身の力を投球に伝える要になる",
+        "股関節外旋": "股関節の回旋可動域は、踏み込みの安定につながる",
+        "立位前屈": "ハムストリングスの柔軟性を高めることは、怪我の予防にもつながる",
+        "足首": "足首の柔軟性は、地面を捉えて力を伝える基盤になる",
+        "胸郭回旋": "胸郭の回旋が広がると、体の開きを抑えた投げ方がしやすくなる",
+        "広背筋": "広背筋の柔軟性は、腕を高い位置で使えるかどうかに影響する"
     };
 
     function isPowerPeriod(month) {
@@ -1611,7 +1633,7 @@
         const inPower = isPowerPeriod(nowMonth);
         const scores = getGroupScores(playerName, month);
         if (scores.length === 0) {
-            return [`${month} の記録がまだないので、アドバイスは出せないよ。測定したら記録を入力してみよう。`];
+            return [`${month} の記録がまだないため、アドバイスは表示できない。測定後に記録を入力すること。`];
         }
 
         const sorted = [...scores].sort((a, b) => a.score - b.score);
@@ -1627,27 +1649,33 @@
 
         const lines = [];
         if (weak.length === 0 && lowest.score < 3.5) {
-            lines.push(`全体的にまだ伸びしろが大きいね。まずは全分野を少しずつ底上げしていこう。特に「${lowest.group.replace('分野', '')}」から取り組むのがおすすめだよ。`);
+            lines.push(`全体的にまだ伸びしろが大きい。まずは各分野を少しずつ底上げしていくこと。特に「${lowest.group.replace('分野', '')}」から取り組むのがよい。`);
             if (POWER_GROUPS.includes(lowest.group) && !inPower) {
-                lines.push(`ただし${lowest.group.replace('分野', '')}はパワー期（3〜4月・6〜7月）に伸ばす計画。今は筋力・可動域などの土台づくりを優先しよう。`);
+                lines.push(`ただし${lowest.group.replace('分野', '')}はパワー期（3〜4月・6〜7月）に伸ばす計画とし、今は筋力・可動域などの土台づくりを優先する。`);
                 return lines;
             }
         } else if (weak.length === 0) {
-            lines.push(`分野のバランスがよく取れているね。この調子で全体を少しずつ底上げしていこう。`);
+            lines.push(`分野のバランスはよく取れている。現状を維持しながら、全体を少しずつ底上げしていくこと。`);
         } else {
             const weakNames = weak.map(g => `「${g.group.replace('分野', '')}」`).join('と');
-            lines.push(`今のバランスで弱いのは ${weakNames} だね。ここに取り組むと全体が伸びやすいよ。`);
+            lines.push(`現在のバランスで弱いのは${weakNames}。ここを改善すると全体のバランスが良くなる。`);
+            // スプリント・プライオは同一趣旨のため、両方が弱点でも1つにまとめる
+            const powerWeak = weak.filter(g => POWER_GROUPS.includes(g.group));
+            let powerLineDone = false;
             weak.forEach(g => {
-                const eventsText = g.weakestEvents.slice(0, 2).join('・');
                 if (POWER_GROUPS.includes(g.group)) {
+                    if (powerLineDone) return;
+                    powerLineDone = true;
+                    const names = powerWeak.map(x => x.group.replace('分野', '')).join('・');
                     if (inPower) {
-                        lines.push(`<strong>${g.group.replace('分野', '')}（${eventsText}）</strong>は、今がパワー期で伸ばす時期。思い切り跳んで・走って、出力の上限を上げていこう。`);
+                        lines.push(`<strong>${names}</strong>は、今がパワー期で伸ばす時期にあたる。跳躍・走行の出力を高める練習を重点的に行うこと。`);
                     } else {
-                        lines.push(`<strong>${g.group.replace('分野', '')}（${eventsText}）</strong>は、パワー期（3〜4月・6〜7月）に伸ばす計画だよ。今は焦らず、筋力や可動域などの土台づくりを優先して、その時期に一気に伸ばせる体を作ろう。`);
+                        lines.push(`<strong>${names}</strong>はパワー期（3〜4月・6〜7月）に伸ばす計画とし、今は筋力・可動域などの土台づくりを優先する。`);
                     }
                 } else {
-                    const hint = EVENT_HINTS[g.weakestEvents[0]] || '少しずつ積み重ねていこう';
-                    lines.push(`<strong>${g.group.replace('分野', '')}（${eventsText}）</strong>に取り組もう。${hint}。`);
+                    const eventsText = g.weakestEvents.slice(0, 2).join('・');
+                    const hint = EVENT_HINTS[g.weakestEvents[0]] || '少しずつ積み重ねていくこと';
+                    lines.push(`<strong>${g.group.replace('分野', '')}（${eventsText}）</strong>が課題。${hint}。`);
                 }
             });
         }
@@ -1656,9 +1684,9 @@
         const powerMentioned = weak.some(g => POWER_GROUPS.includes(g.group));
         if (!powerMentioned) {
             if (inPower) {
-                lines.push(`今はパワー期。スプリントとプライオも伸ばしにいく時期だから、跳ぶ・走る練習の質を上げていこう。`);
+                lines.push(`現在はパワー期のため、スプリント・プライオも伸ばす時期にあたる。跳躍・走行練習の質を高めること。`);
             } else {
-                lines.push(`スプリントとプライオはパワー期（3〜4月・6〜7月）に伸ばす計画。今は筋力・可動域などの土台づくりを優先しよう。`);
+                lines.push(`スプリント・プライオはパワー期（3〜4月・6〜7月）に伸ばす計画とし、今は筋力・可動域などの土台づくりを優先する。`);
             }
         }
         return lines;
