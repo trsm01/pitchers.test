@@ -2402,6 +2402,20 @@
     }
 
     // アドバイス文（段落の配列）を組み立てる。時期は測定月で判定し、currentMonth は上書き用
+    // 折れ線グラフの目盛り：1点刻みは実線、0.5刻みは点線（数値ラベルは整数のみ）
+    function scoreGrid(enabled) {
+        if (!enabled) return { color: 'rgba(95,112,137,0.18)' };
+        return {
+            color: ctx => Number.isInteger(ctx.tick.value) ? 'rgba(95,112,137,0.35)' : 'rgba(95,112,137,0.22)',
+            borderDash: ctx => Number.isInteger(ctx.tick.value) ? [] : [4, 4],
+            lineWidth: ctx => Number.isInteger(ctx.tick.value) ? 1 : 0.8
+        };
+    }
+    function scoreTicks(enabled) {
+        if (!enabled) return {};
+        return { stepSize: 0.5, callback: v => Number.isInteger(v) ? v : '' };
+    }
+
     function buildAdvice(playerName, month, currentMonth) {
         const monthNum = currentMonth || parseInt(String(month).slice(5, 7), 10) || (new Date().getMonth() + 1);
         const phase = phaseOfMonth(monthNum);
@@ -2689,13 +2703,13 @@
                 }),
                 borderColor: palette[i % palette.length],
                 backgroundColor: 'transparent',
-                borderWidth: 2, pointRadius: 4, tension: 0, spanGaps: true
+                borderWidth: 1.2, pointRadius: 2.5, tension: 0, spanGaps: true
             }))
             : [{
                 label: player + '（' + eventLabel(eventName) + '）',
                 data: lineData,
                 borderColor: '#c62828', backgroundColor: 'rgba(198,40,40,0.08)',
-                borderWidth: 3, pointRadius: 6, tension: 0, spanGaps: true
+                borderWidth: 1.8, pointRadius: 3.5, tension: 0, spanGaps: true
             }];
 
         const lineAnnotations = {};
@@ -2740,18 +2754,13 @@
                 plugins: {
                     legend: { position: 'top' },
                     annotation: { annotations: lineAnnotations },
-                    datalabels: {
-                        align: 'top', anchor: 'end', offset: 1, clamp: true,
-                        color: function(context) { return groupMode ? context.dataset.borderColor : '#c62828'; },
-                        font: { weight: 'bold', size: 10 },
-                        formatter: v => v !== null && v !== undefined
-                            ? (groupMode ? (Math.round(v*10)/10).toFixed(1) : v + unit) : ''
-                    }
+                    datalabels: { display: false }
                 },
                 scales: {
                     x: { grid: { color: 'rgba(95,112,137,0.18)' } },
                     y: {
-                        grid: { color: 'rgba(95,112,137,0.18)' },
+                        grid: scoreGrid(groupMode),
+                        ticks: scoreTicks(groupMode),
                         reverse: isLower,
                         min: groupMode ? 0 : undefined,
                         max: groupMode ? 6.5 : undefined,
@@ -2789,7 +2798,7 @@
                 data: extractData(p, eventName, labels),
                 borderColor: color,
                 backgroundColor: hexToRgba(color, 0.1),
-                borderWidth: 2, pointRadius: 5, tension: 0, spanGaps: true
+                borderWidth: 1.2, pointRadius: 2.5, tension: 0, spanGaps: true
             });
         });
 
@@ -2835,20 +2844,13 @@
                 plugins: {
                     legend: { position: 'top', labels: { font: { size: 14 } } },
                     annotation: { annotations: lineAnnotations },
-                    datalabels: {
-                        align: 'top', anchor: 'end', offset: 1, clamp: true,
-                        color: function(context) { return context.dataset.borderColor; },
-                        font: { weight: 'bold', size: 10 },
-                        formatter: v => {
-                            if (v === null) return '';
-                            return (typeof v === 'number' ? (Math.round(v*100)/100) : v) + unit;
-                        }
-                    }
+                    datalabels: { display: false }
                 },
                 scales: {
                     x: { grid: { color: 'rgba(95,112,137,0.18)' } },
                     y: {
-                        grid: { color: 'rgba(95,112,137,0.18)' },
+                        grid: scoreGrid(isScoreMode),
+                        ticks: scoreTicks(isScoreMode),
                         reverse: isLower,
                         type: isCategory ? 'category' : 'linear',
                         labels: isCategory ? criteria[eventName].ranks : undefined,
@@ -2954,8 +2956,8 @@
                 data: gData,
                 borderColor: color,
                 backgroundColor: 'transparent',
-                borderWidth: 2,
-                pointRadius: 3,
+                borderWidth: 1.2,
+                pointRadius: 2,
                 tension: 0,
                 spanGaps: true
             });
@@ -2989,18 +2991,11 @@
                             font: { size: 9, weight: 'bold' }
                         }
                     }])) },
-                    datalabels: {
-                        // 各ドットの付近に数値を小さく表示（印刷でも読める濃さ）
-                        align: 'top', anchor: 'end', offset: 1, clamp: true,
-                        color: function(context) { return context.dataset.borderColor; },
-                        font: { weight: 'bold', size: 8 },
-                        backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: 2, padding: 1,
-                        formatter: v => v !== null && v !== undefined ? (Math.round(v*10)/10).toFixed(1) : ''
-                    }
+                    datalabels: { display: false }
                 },
                 scales: {
                     x: { grid: { color: '#e3eaf4' }, ticks: { font: { size: 10 }, color: '#444' } },
-                    y: { min: 0, max: 6.5, grid: { color: '#e3eaf4' }, ticks: { stepSize: 1, font: { size: 10 }, color: '#444' } }
+                    y: { min: 0, max: 6.5, grid: scoreGrid(true), ticks: Object.assign(scoreTicks(true), { font: { size: 10 }, color: '#444' }) }
                 }
             }
         });
