@@ -1151,7 +1151,7 @@
                 <div class="input-section" id="admin-login">
                     <h3><span class="head-en">PASSWORD</span>管理パスワード</h3>
                     <div class="admin-add-row">
-                        <input type="password" id="admin-password" placeholder="パスワード" autocomplete="current-password">
+                        <input type="password" id="admin-password" placeholder="パスワード" autocomplete="off">
                         <button class="admin-add-btn" id="admin-open-btn" onclick="openAdmin()">開く</button>
                     </div>
                     <p class="input-note">選手の追加・削除は指導者がここから行います。入力フォームの氏名一覧は、この名簿が正本になります。</p>
@@ -1940,8 +1940,9 @@
     let adminPassword = '';
 
     function initAdmin() {
-        const saved = localStorage.getItem('pitchers_admin_password');
-        if (saved) document.getElementById('admin-password').value = saved;
+        // パスワードは保存・自動入力せず、開くたびに入力してもらう
+        localStorage.removeItem('pitchers_admin_password');
+        document.getElementById('admin-password').value = '';
     }
 
     function setAdminStatus(text, cls) {
@@ -1960,7 +1961,6 @@
             }
             if (!res.ok) {
                 if (res.code === 'password') {
-                    localStorage.removeItem('pitchers_admin_password');
                     setAdminStatus('パスワードが違います。', 'err');
                 } else {
                     setAdminStatus(res.message || 'エラーが発生しました。', 'err');
@@ -1991,7 +1991,6 @@
             btn.disabled = false;
             btn.textContent = '開く';
             if (ok) {
-                localStorage.setItem('pitchers_admin_password', adminPassword);
                 document.getElementById('admin-panel').style.display = 'block';
                 setAdminStatus('', '');
             }
