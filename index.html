@@ -1503,25 +1503,26 @@
         return value + (eventUnits[eventName] || "");
     }
 
-    // 前回→今回の増減（矢印＋色。改善は緑、悪化は赤、変化なしは灰）
+    // 前回→今回の増減（矢印は改善方向。スプリントはタイムが縮めば⤴︎緑、伸びれば⤵︎赤）
     function formatDiff(eventName, prevVal, val) {
+        const up = { color: "#14632c", bg: "#dff2e3" };
+        const down = { color: "#b71c1c", bg: "#fde3e3" };
         if (!isMeasured(eventName, prevVal) || !isMeasured(eventName, val)) {
-            return { text: "-", color: "#888" };
+            return { text: "-", color: "#888", bg: "transparent" };
         }
         const crit = criteria[eventName];
         if (crit && crit.type === 'category') {
             const d = crit.ranks.indexOf(val) - crit.ranks.indexOf(prevVal);
-            if (d > 0) return { text: "⤴︎", color: "#1b8a3c" };
-            if (d < 0) return { text: "⤵︎", color: "#d32f2f" };
-            return { text: "→", color: "#888" };
+            if (d > 0) return Object.assign({ text: "⤴︎" }, up);
+            if (d < 0) return Object.assign({ text: "⤵︎" }, down);
+            return { text: "→", color: "#888", bg: "transparent" };
         }
         const diff = Math.round((parseFloat(val) - parseFloat(prevVal)) * 100) / 100;
-        if (diff === 0) return { text: "→0", color: "#888" };
+        if (diff === 0) return { text: "→0", color: "#888", bg: "transparent" };
         const improved = crit && crit.type === 'lower' ? diff < 0 : diff > 0;
-        return {
-            text: (diff > 0 ? "⤴︎" : "⤵︎") + Math.abs(diff),
-            color: improved ? "#1b8a3c" : "#d32f2f"
-        };
+        return Object.assign({
+            text: (improved ? "⤴︎" : "⤵︎") + Math.abs(diff)
+        }, improved ? up : down);
     }
     function rowFor(playerName, month) {
         return allData.find(d => d['氏名'] === playerName && d['測定月'] === month) || null;
@@ -2929,7 +2930,7 @@
                     r: {
                         min: 0, max: 6, ticks: { stepSize: 1, backdropColor: 'transparent' },
                         grid: { color: 'rgba(95,112,137,0.25)' }, angleLines: { color: 'rgba(95,112,137,0.25)' },
-                        pointLabels: { font: { size: 12, weight: 'bold' }, color: '#1b2a44' }
+                        pointLabels: { font: { size: 12, weight: 'bold' }, color: '#1b2a44', padding: 4, centerPointLabels: false }
                     }
                 },
                 plugins: {
@@ -3209,7 +3210,7 @@
                     r: {
                         min: 0, max: 6, ticks: { stepSize: 1, display: false }, 
                         grid: { color: '#d7e0ee' }, angleLines: { color: '#d7e0ee' },
-                        pointLabels: { font: { size: 10, weight: 'bold' }, color: '#333', padding: 0, centerPointLabels: true }
+                        pointLabels: { font: { size: 10, weight: 'bold' }, color: '#333', padding: 4, centerPointLabels: false }
                     }
                 },
                 plugins: {
@@ -3360,9 +3361,15 @@
                     const tdDiff = document.createElement('td');
                     tdDiff.className = 'num';
                     const diffInfo = formatDiff(ev, prevVal, val);
-                    tdDiff.textContent = diffInfo.text;
-                    tdDiff.style.color = diffInfo.color;
-                    tdDiff.style.fontWeight = 'bold';
+                    const pill = document.createElement('span');
+                    pill.textContent = diffInfo.text;
+                    pill.style.color = diffInfo.color;
+                    pill.style.backgroundColor = diffInfo.bg;
+                    pill.style.fontWeight = 'bold';
+                    pill.style.padding = '1px 7px';
+                    pill.style.borderRadius = '999px';
+                    pill.style.whiteSpace = 'nowrap';
+                    tdDiff.appendChild(pill);
                     tr.appendChild(tdDiff);
 
                     const tdCrit = document.createElement('td');
