@@ -2923,7 +2923,7 @@
             type: 'radar',
             data: { labels: groups.map(g => ({ '上半身柔軟': '上半身', '下半身柔軟': '下半身' }[g] || g)), datasets: radarDatasets },
             options: {
-                responsive: true, maintainAspectRatio: false,
+                responsive: true, maintainAspectRatio: false, animation: false,
                 layout: { padding: 0 },
                 scales: {
                     r: {
@@ -3203,7 +3203,7 @@
                 datasets: printRadarDatasets
             },
             options: {
-                responsive: true, maintainAspectRatio: false,
+                responsive: true, maintainAspectRatio: false, animation: false,
                 layout: { padding: 0 },
                 scales: {
                     r: {
@@ -3264,7 +3264,7 @@
                 datasets: groupDatasets
             },
             options: {
-                responsive: true, maintainAspectRatio: false,
+                responsive: true, maintainAspectRatio: false, animation: false,
                 layout: { padding: { top: 6, right: 8 } },
                 plugins: {
                     legend: { position: 'top', labels: { boxWidth: 8, boxHeight: 8, padding: 6, font: { size: 9 }, color: '#333' } },
