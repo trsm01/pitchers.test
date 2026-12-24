@@ -1012,6 +1012,13 @@
         body.print-prep .print-charts { grid-template-columns: 1fr 1fr; gap: 3mm; }
         body.print-prep .print-chart-box { padding: 2mm; }
         body.print-prep .canvas-holder { height: 56mm; }
+        .bulk-player-cb { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+        .bulk-print-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        #bulk-print-area { display: none; }
+        body.bulk-printing #bulk-print-area {
+            display: block; position: absolute; left: -10000px; top: 0; width: 194mm;
+        }
+        body.bulk-printing #bulk-print-area .print-sheet { width: 194mm; max-width: none; }
 
         @page {
             size: A4 portrait;
@@ -1036,8 +1043,13 @@
             }
             .view { display: none !important; }
             .view.active { display: block !important; }
+            html, body { height: auto !important; }
             .print-sheet {
                 zoom: 0.9;
+                height: 302mm;
+                max-height: 302mm;
+                overflow: hidden;
+                page-break-after: avoid;
                 box-shadow: none !important;
                 border: none !important;
                 background: #fff !important;
@@ -1069,6 +1081,12 @@
             .print-advice-body .advice-chip { padding: 1.2mm 2mm; border-width: 1px; }
             .print-advice-body .advice-chip small { font-size: 6.5pt; margin-bottom: 0; }
             .print-advice-body .advice-chip b { font-size: 8.5pt; }
+            body.bulk-printing #print-sheet { display: none !important; }
+            body.bulk-printing #bulk-print-area {
+                display: block !important; position: static !important; width: 100% !important;
+            }
+            body.bulk-printing #bulk-print-area .print-sheet { page-break-after: always; }
+            body.bulk-printing #bulk-print-area .print-sheet:last-child { page-break-after: avoid; }
             * {
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
@@ -1368,6 +1386,16 @@
                         <button class="print-btn" onclick="printSheet()">印刷 / PDF保存</button>
                     </div>
                 </div>
+                <div class="bulk-print-bar" style="margin-top: 12px;">
+                    <span class="line-toggle-title">まとめて印刷（複数選択）</span>
+                    <div id="bulk-player-cb" class="bulk-player-cb"></div>
+                    <div class="bulk-print-actions">
+                        <button type="button" class="line-toggle-btn" onclick="setBulkAll(true)">全員選択</button>
+                        <button type="button" class="line-toggle-btn" onclick="setBulkAll(false)">全員解除</button>
+                        <button type="button" class="print-btn" onclick="printBulk()">選択した選手をまとめて印刷 / PDF保存</button>
+                    </div>
+                    <p class="input-note">対象の測定月は上の選択を使います。その月に記録がない選手は除かれます。各選手の目標ラインで印刷されます。</p>
+                </div>
                 <div class="line-toggle-bar" id="print-line-toggles" style="margin-top: 12px;">
                     <span class="line-toggle-title">目標基準ライン</span>
                     <span class="line-toggle-note" id="print-target-note"></span>
@@ -1427,6 +1455,7 @@
                     <div id="print-advice-body" class="print-advice-body">選手と測定月を選ぶと、ここにアドバイスが表示されます。</div>
                 </div>
             </div>
+            <div id="bulk-print-area"></div>
         </div>
 
     </div>
@@ -2504,6 +2533,20 @@
         printPlayerSelect.innerHTML = '';
         playerNames.forEach(name => printPlayerSelect.add(new Option(name, name)));
 
+        const bulkCb = document.getElementById('bulk-player-cb');
+        if (bulkCb) {
+            bulkCb.innerHTML = '';
+            playerNames.forEach(name => {
+                const lbl = document.createElement('label');
+                lbl.className = 'checkbox-label';
+                const cb = document.createElement('input');
+                cb.type = 'checkbox'; cb.value = name; cb.className = 'bulk-player-check';
+                cb.onchange = () => lbl.classList.toggle('selected', cb.checked);
+                lbl.append(cb, name);
+                bulkCb.appendChild(lbl);
+            });
+        }
+
         const printMonthSelect = document.getElementById('print-month');
         printMonthSelect.innerHTML = '';
         availableMonths.forEach(m => printMonthSelect.add(new Option(m, m)));
@@ -3151,21 +3194,71 @@
     }
     window.addEventListener('beforeprint', resizePrintCharts);
     window.addEventListener('afterprint', cleanupPrintPrep);
-    function updatePrintView() {
+
+    function setBulkAll(on) {
+        document.querySelectorAll('.bulk-player-check').forEach(cb => {
+            cb.checked = on;
+            cb.closest('label').classList.toggle('selected', on);
+        });
+    }
+    function printBulk() {
+        const month = document.getElementById('print-month').value;
+        const selected = Array.from(document.querySelectorAll('.bulk-player-check:checked'))
+            .map(cb => cb.value);
+        if (selected.length === 0) { alert('選手を1人以上選んでください。'); return; }
+        const targets = selected.filter(name => rowFor(name, month));
+        const skipped = selected.filter(name => !rowFor(name, month));
+        if (targets.length === 0) {
+            alert(month + ' に記録がある選手がいません。'); return;
+        }
+        if (skipped.length > 0 &&
+            !confirm(skipped.join('、') + ' は ' + month + ' の記録がないため除きます。続けますか？')) return;
+        const area = document.getElementById('bulk-print-area');
+        bulkChartInsts.forEach(c => c.destroy());
+        bulkChartInsts = [];
+        area.innerHTML = '';
+        const template = document.getElementById('print-sheet');
+        targets.forEach(name => {
+            const clone = template.cloneNode(true);
+            clone.removeAttribute('id');
+            area.appendChild(clone);
+        });
+        document.body.classList.add('bulk-printing', 'print-prep');
+        // クローンをA4幅で配置してから各選手分を描画する
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            Array.from(area.children).forEach((clone, i) => updatePrintView(targets[i], clone));
+            setTimeout(() => {
+                bulkChartInsts.forEach(c => { c.resize(); c.update('none'); });
+                setTimeout(() => {
+                    window.print();
+                    printPrepTimer = setTimeout(() => {
+                        document.body.classList.remove('bulk-printing');
+                        cleanupPrintPrep();
+                    }, 60000);
+                    document.addEventListener('pointerdown', () => {
+                        document.body.classList.remove('bulk-printing');
+                    }, { once: true });
+                }, 60);
+            }, 60);
+        }));
+    }
+    let bulkChartInsts = [];
+    function updatePrintView(playerOverride, rootEl) {
+        const root = rootEl || document;
         if(allData.length === 0) return;
         
-        const player = document.getElementById('print-player').value;
-        if (player && player !== printTogglePlayer) applyPrintTargetLine(player);
+        const player = playerOverride || document.getElementById('print-player').value;
+        if (!rootEl && player && player !== printTogglePlayer) applyPrintTargetLine(player);
         const month = document.getElementById('print-month').value;
-        const printLines = activePrintLines();
+        const printLines = rootEl ? [targetLineFor(player) + 'キロライン'] : activePrintLines();
         const printTarget = targetLineFor(player);
         
-        document.getElementById('print-meta-player').textContent = player;
-        document.getElementById('print-meta-month').textContent = month;
-        document.getElementById('print-meta-target').textContent =
+        root.querySelector('#print-meta-player').textContent = player;
+        root.querySelector('#print-meta-month').textContent = month;
+        root.querySelector('#print-meta-target').textContent =
             targetLineFor(player) + 'キロライン' + (playerTargets[player] ? '' : '（未設定）');
 
-        const trendLabel = document.getElementById('print-trend-target-label');
+        const trendLabel = root.querySelector('#print-trend-target-label');
         if (trendLabel) {
             trendLabel.textContent = printLines.length ? printLines.join('・') : '';
             trendLabel.style.color = printLines.length
@@ -3196,8 +3289,8 @@
             });
         });
 
-        if(printRadarChartInst) printRadarChartInst.destroy();
-        printRadarChartInst = new Chart(document.getElementById('printRadarChart').getContext('2d'), {
+        if(!rootEl && printRadarChartInst) printRadarChartInst.destroy();
+        const radarChart = new Chart(root.querySelector('#printRadarChart').getContext('2d'), {
             type: 'radar',
             data: {
                 labels: groups.map(g => ({ '上半身柔軟': '上半身', '下半身柔軟': '下半身' }[g] || g)),
@@ -3257,8 +3350,8 @@
             });
         });
 
-        if(printGroupLineChartInst) printGroupLineChartInst.destroy();
-        printGroupLineChartInst = new Chart(document.getElementById('printGroupLineChart').getContext('2d'), {
+        if(!rootEl && printGroupLineChartInst) printGroupLineChartInst.destroy();
+        const groupLineChart = new Chart(root.querySelector('#printGroupLineChart').getContext('2d'), {
             type: 'line',
             data: {
                 labels: displayLabels,
@@ -3289,14 +3382,14 @@
         });
 
         // 今回の記録：カテゴリを左右2列に分けて表形式で表示（縦に長くしない）
-        const tableContainer = document.getElementById('print-table-container');
+        const tableContainer = root.querySelector('#print-table-container');
         tableContainer.innerHTML = '';
         const rowData = rowFor(player, month);
 
         // 前回記録（同じ選手の直前の測定月。なければ「-」）
         const prevMonth = previousMonthFor(player, month);
         const prevRowData = prevMonth ? rowFor(player, prevMonth) : null;
-        const tableTitle = document.getElementById('print-table-title');
+        const tableTitle = root.querySelector('#print-table-title');
         if (tableTitle) tableTitle.textContent = prevMonth ? `今回の記録（前回：${prevMonth}）` : '今回の記録（前回記録なし）';
 
         // 左列：体組成・プライオ・筋力（8種目）／右列：スプリント・上半身柔軟・下半身柔軟（10種目）
@@ -3388,11 +3481,13 @@
         });
 
         // アドバイス：個人記録画面と同じ生成ロジックを個票の選手・測定月で表示
-        const adviceEl = document.getElementById('print-advice-body');
+        const adviceEl = root.querySelector('#print-advice-body');
         if (adviceEl) {
             adviceEl.innerHTML = buildAdvice(player, month)
                 .map(line => `<p>${line}</p>`).join('');
         }
+            if (rootEl) { bulkChartInsts.push(radarChart, groupLineChart); }
+        else { printRadarChartInst = radarChart; printGroupLineChartInst = groupLineChart; }
     }
 </script>
 </body>
