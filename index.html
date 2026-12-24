@@ -1006,6 +1006,13 @@
             .print-chart-box h4 { font-size: 0.66rem; }
         }
 
+        /* 印刷直前に個票をA4印刷幅（210mm-余白16mm）へ広げ、チャートをその幅で描き直す。
+           スマホ幅のまま印刷すると、枠だけ広がってチャートが小さいままになるため。 */
+        body.print-prep .print-sheet { width: 194mm; max-width: none; }
+        body.print-prep .print-charts { grid-template-columns: 1fr 1fr; gap: 3mm; }
+        body.print-prep .print-chart-box { padding: 2mm; }
+        body.print-prep .canvas-holder { height: 56mm; }
+
         @page {
             size: A4 portrait;
             margin: 8mm;
@@ -1358,7 +1365,7 @@
                     </div>
                     <div class="control-item print-btn-item">
                         <label>&nbsp;</label>
-                        <button class="print-btn" onclick="window.print()">印刷 / PDF保存</button>
+                        <button class="print-btn" onclick="printSheet()">印刷 / PDF保存</button>
                     </div>
                 </div>
                 <div class="line-toggle-bar" id="print-line-toggles" style="margin-top: 12px;">
@@ -3115,10 +3122,34 @@
         });
     }
 
-    window.addEventListener('beforeprint', () => {
-        if (printRadarChartInst) printRadarChartInst.resize();
-        if (printGroupLineChartInst) printGroupLineChartInst.resize();
-    });
+    function resizePrintCharts() {
+        [printRadarChartInst, printGroupLineChartInst].forEach(c => {
+            if (c) { c.resize(); c.update('none'); }
+        });
+    }
+    let printPrepTimer = null;
+    function cleanupPrintPrep() {
+        if (!document.body.classList.contains('print-prep')) return;
+        document.body.classList.remove('print-prep');
+        if (printPrepTimer) { clearTimeout(printPrepTimer); printPrepTimer = null; }
+        requestAnimationFrame(resizePrintCharts);
+    }
+    // 印刷前に個票をA4印刷幅へ広げてチャートを描き直してから印刷する。
+    // beforeprintだけではiOSで印刷レイアウト適用前に走り、スマホ幅の小さいチャートが残る。
+    function printSheet() {
+        document.body.classList.add('print-prep');
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            resizePrintCharts();
+            setTimeout(() => {
+                window.print();
+                // 印刷プレビュー表示中に戻すと小さいチャートに戻るため、後片付けは遅らせる
+                printPrepTimer = setTimeout(cleanupPrintPrep, 60000);
+                document.addEventListener('pointerdown', cleanupPrintPrep, { once: true });
+            }, 60);
+        }));
+    }
+    window.addEventListener('beforeprint', resizePrintCharts);
+    window.addEventListener('afterprint', cleanupPrintPrep);
     function updatePrintView() {
         if(allData.length === 0) return;
         
